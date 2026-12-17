@@ -6,6 +6,16 @@
 
 先在本文件找到该规则的来源与边界；适用条件变化时同步更新对应条目，不默默放宽。新增经验先给适用范围、反例和验证依据，再进入技能正文。
 
+## 科研协作与技能取舍
+
+- **分层与触发**　[OpenAI 的技能与提示设计](https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra)、[Harness Engineering](https://openai.com/index/harness-engineering/)、[Anthropic 的上下文工程](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents)及 [Agent Skills 写作建议](https://agentskills.io/skill-creation/best-practices)支持短入口、按需访问和清楚的适用条件。跨阶段的独立判断、授权和证据纪律常驻，具体方法由技能提供。模型名称、长度目标或某个团队的自动化程度不能直接成为通用配置。
+- **选择性保留**　[Vercel 的框架任务实验](https://vercel.com/blog/agents-md-outperforms-skills-in-our-agent-evals)提示可能漏选技能。[SkillsBench v4](https://arxiv.org/abs/2602.12670v4)显示平均收益会掩盖部分任务退步。两者均不能外推到创造力或证明存在统一最佳篇幅。基础证据要求不依赖能否命中技能，普通编辑不额外加载科研和成本流程。
+- **行为核验**　参考 [Agent Skills 评测](https://agentskills.io/skill-creation/evaluating-skills)、[OpenAI 的技能评测](https://developers.openai.com/blog/eval-skills)、[Anthropic Skill Creator](https://github.com/anthropics/skills/blob/main/skills/skill-creator/SKILL.md)与 [Superpowers Writing Skills](https://github.com/obra/superpowers/blob/main/skills/writing-skills/SKILL.md)。在同等资源与证据要求下比较旧版、保留关键原则的基准和新版，覆盖应触发、易误触发及留出场景。静态检查无法代替真实行为对照，测试设计不授予外部调用权限。
+- **发现问题与反证**　[Hamming](https://www.cs.virginia.edu/~robins/YouAndYourResearch.html)、[Feynman](https://calteches.library.caltech.edu/51/2/CargoCult.htm)、[Neel Nanda](https://forum.effectivealtruism.org/posts/hmBPqApDXvhLzbiFt/how-i-think-about-my-research-process-explore-understand)、[Heilmeier 的问题清单](https://www.darpa.mil/about/heilmeier-catechism)与 [AI-Research-SKILLs](https://github.com/Orchestra-Research/AI-Research-SKILLs/blob/main/21-research-ideation/creative-thinking-for-research/SKILL.md)供选题与突破瓶颈参考。采纳重要性、机制类比、假设反转、区分探索和验证、公开不利证据。经验与类比只启发假设，不能替代原始资料，不能要求每轮逐题作答。
+- **研究者明确约定**　用户和助手的实质性研究想法都允许先标待查，均须当轮检索，逐项核验全文后再推荐。复用合格版本，同一研究的不同版本不重复计证据。普通文字修订不自动产生科研主张，追问不构成实验授权。按材料、阶段和用途分别审读定量图、示意图、成稿与终稿，单靠排版文本提取无法确认裁切或遮挡。
+
+- **暂停边界与任务状态**　研究者明确要求缺少必要原件时先报全、等待通知、补读后复核。收到其他论文、文件出现在目录或换模型，不构成恢复。批次按所回答的问题界定，未指定时同题暂停。仅做题录筛选的候选和真正无关的任务不扩大为缺文断点。具体约定由所属任务落实。记忆可帮助找回争论，不能据此续权。
+
 ## 通用反例清单（任何来源项目的取值都不自动继承）
 
 - 研究场景数量、任务数量、文献/阅读卡/知识块数量：不是通用验收门槛。
@@ -30,6 +40,8 @@
 **全文获取、Markdown 精读与接续成本（2026-11-12；2026-11-18 补强）**：用户明确要求真实溯源、摘要初筛后获取全文、以本地 Markdown 深读，并在全文不可得时尽早提供手动获取信息；首轮在既有 D1—D8、P1—P9、模板及协作与接续中定向补充。2026-11-18 用户重申并升格：依赖全文的精读以全文本地落盘并转换为可用 Markdown 为硬前提，下载受阻时及时暂停该精读线、批次收尾汇总全量缺口清单交用户获取、用户补入并通知后才接续；已同步 D1 获取段、D8 失败路径、SKILL 场景流程与贯穿红线及多智能体基座项目 AGENTS（R5）。反例：静默用摘要顶替全文、逐条零散索要、未等用户通知即自行推进。项目 AGENTS 只保留原则与任务路由，不统一项目状态后端。
 
 **本地文献库入库与转换核对（2026-11-25）**：用户要求所有 Harness 在文献分析前把检索到的文献全文下载进项目文献库、合理命名分类并转 Markdown 后再深读，取不到的及时汇总交用户手动下载。核查依据：[Pitkin 等，JAMA 1999;281:1110](https://pubmed.ncbi.nlm.nih.gov/10188662/)（摘要与正文数据不一致或正文缺失 18%—68%）；Walters 与 Wilder，Sci Rep 2023;13:14045（GPT-3.5／GPT-4 生成引文虚构 55%／18%）；[Cochrane Handbook v6.3 §4.6.3 与 MECIR](https://www.cochrane.org/authors/handbooks-and-manuals/handbook/archive/v6.3)（题名摘要初筛、可能相关者取全文、同一研究多报告关联、取不到者标待分类，纳入以全文为准）；PRISMA 2020（Page 等，BMJ 2021;372:n71，流程图分列"寻求获取"与"未获取"报告）；转换器对比 [olmOCR-bench 运行记录](https://github.com/yolow92/pagesift/blob/6aebf81523233b6ccc402546f0669ca1719d11d9/benchmarks/pdf/results-2026-10-22.md)与 [DEV 五工具对比](https://dev.to/jeromebuilds/i-benchmarked-5-open-source-pdf-to-markdown-tools-for-rag-on-real-documents-2026-4heh)（轻量转换器公式与阅读顺序弱，强转换器表格公式好但会丢脚注）。采纳：摘要只作初筛、进入分析或引用者先入库、版本关联不重复、转换器按文献类型选择并回查原件、缺口按批汇总。边界：只走合法来源；不绑定具体转换器；两份对比为第三方单次评测，只作"轻量转换器不可单独信任公式"的依据，不作排名。已写入 D1 获取段与 project-agents 模板项目硬边界。
+
+**按主张回查原页（2026-12-14）**　用户要求保留发散讨论的空间，使重要判断可复查。实际对照发现，多行单元格可能串到相邻组，图像正确时笔记也可能写反条件。故在 P3 区分读文字和看原页，沿用原笔记记录影响。题录初筛和待查设想不要求逐页复读，已有正确的文字也不能替代依赖布局的证据。
 
 **深读八问与断点暂停（2026-11-25）**：用户要求深入分析一律读本地 Markdown，重点理解科学问题、理论、实验方法、创新点、结果、结论、不足与讨论；取不到的文献统计后告知用户，协同分析停在断点，补入后再转换深读。核查并吸收：[Raff 的阅读步骤](https://psy311.wichita.edu/wp-content/uploads/2020/07/Raff_LSE_2016.pdf)（大问题与具体问题分开、先记结果再解释、先形成自己的解释再读讨论、最后对照摘要、查看同行评价）；[DARPA Heilmeier 问题集](https://www.darpa.mil/about/heilmeier-catechism)（现有做法的局限、新在哪里、为何能成）；NeurIPS 论文核对单（如 [2024 年论文所附核对单](https://papers.nips.cc/paper_files/paper/2024/file/b444ad72520a5f5c467343be88e352ed-Paper-Conference.pdf)：主张与贡献相符、局限、理论假设与证明、误差来源、算力）与 [2026 评审准则](https://nips.cc/Conferences/2026/ReviewerGuidelines)（原创性不限于新方法，含新认识与组合）；[Lipton 与 Steinhardt，arXiv:1807.03341](https://arxiv.org/abs/1807.03341)（区分解释与推测、指明经验增益来源、警惕装饰性数学）；李沐三遍读法（[mli/paper-reading](https://github.com/mli/paper-reading) 视频系列，本次经二手整理核对要点，未逐段核原视频：第三遍设想自己怎样做、能否做得更好）。采纳：用户八项作为交付骨架，按上述来源细化为 P2 深读八问；模板第6、7节升为核心节；D8 改为协同分析停在断点并写明断点。边界：八问是交付结构不是阅读顺序；理论、综述、定性论文按 P5 改问法，不虚构实验；这些来源是收敛的经验做法，未证明能提升理解，不作评分量表；NeurIPS 条目面向机器学习投稿，借其问法不借其合规要求。第三方 mli-paper-reading 技能（无可核许可证）只参考其主张—证据—强度账本与隐含假设、缺失对照两项批判问题，不采用其写入用户主目录与加载 CDN 的 HTML 笔记流程。
 
@@ -153,9 +165,23 @@
 
 验证依据：W9 变动条目与已否决清单的两轮实测数据（首轮629篇对照、复测270对同题同事实配对＋43万次语义判断）引自源仓 RESEARCH.md 与 SKILL.md，**本库未复现其研究**；适配脚本已以构造的中文学术正反例（阳性段/X级段/排除项）跑通检测、候选抽取与前后对比报告，并用旧版样张回归 writing_lint 三模块（均匀类指标降为警告后无失败误报）。参考值来自通识中文语料，学术论文语料未重标定，全部标[可调]/初版随使用修正。
 
+**正向起草与句段工法 WC1—WC8（2026-11-25，开源对标＋分层顶刊语料量化实证＋W9/去AI味单点合一）**：起因于实测发现事后去 AI 味规则难以拦截编年流水账、百科拼盘、弱因果与说明文腔等结构病灶，且将“起草工法”与“去 AI 味”分置多份文档会引发段际咬尾 vs. 衔接零跳转、因果推进 vs. 句首连接词等规则冲突。经五项许可清晰开源仓库只读审计、一手科学写作与语篇文献核读，以及 17 篇跨层顶刊（24 节）量化与 `--deep` 依存句法实证后，将原 W9 语言、防机械腔、套语替换、已否决特征（X 级）与范文拆解统一归口至 `references/正向起草与句段工法.md`（WC1—WC8，明写四级冲突裁决优先级），`论文组织与语言规范.md` 保留 W1—W8/W10 与 W9 路由指针及终稿节奏带，`成稿去AI味检测与语义判据.md` 收敛为纯成稿冻结后审计 SOP，配套 `templates/起草前问题因果链与段落蓝图.md` 与 `scripts/prose_audit.py`（过程语料与旧版案例已从技能仓彻底清除）。
+
+| 来源与许可证 | 采纳内容 | 边界与反例（明确不采纳） |
+|---|---|---|
+| [Yuan1z0825/nature-skills](https://github.com/Yuan1z0825/nature-skills)（Apache-2.0，HEAD `c300047`，本地只读 `nature-writing`、`nature-polishing` 与 `nature-shared/core/nature-introduction.md`） | 引言删去检验（Deletion Test）、精确未知句、答案晚出场、单句单职、结果肯定带数与对冲分层、无统计检验慎用 `significantly`/“显著”、中译英“译意图不译语序” | 其 20 篇 *Nature Communications* 词频为英文单刊标定，不作通用硬配额；无中文原生学术语序细则与离线量化脚本 |
+| [Master-cai/Research-Paper-Writing-Skills](https://github.com/Master-cai/Research-Paper-Writing-Skills)（MIT，HEAD `77e7c2c`） | 引言先逆推后顺写、按读者熟悉度选四类开篇、反“增量补丁腔”警示、一段一义与逆向大纲（注：其 `introduction.md` 与 `nature-skills` 同源，只计一次） | 偏 CV/ML 顶会叙事（强制 Teaser 图、固定 5 段），不作跨学科或学位论文硬模板 |
+| [134Chen/zh-literature-review-writer](https://github.com/134Chen/zh-literature-review-writer)（MIT，HEAD `1f1e393`） | 中文工科综述从物理对象/数据条件切入、6 槽位问题驱动链、去虚化总结动词、禁无据阶段标签/臆造改进链/综述里教材式科普/段尾套话帽 | **否决**“禁合并多作者同句 / 禁聚类引用”硬规（仅适配少数明文要求一句一篇的体例，顶刊鼓励概念聚合引用）；**否决**“Sub-10 AIGC Pass”（违反 W9 不为规避检测改写红线） |
+| [stephenlzc/sci-introduction](https://github.com/stephenlzc/sci-introduction)（MIT，HEAD `0b0c602`） | 写前打乱作者序做去作者化主题聚类、显性分歧诊断先于缺口陈述 | 其社科“西方理论/本土语境二元对立”、强制 800–1200 字及特定引用符号不适用于理工科顶刊 |
+| [K-Dense-AI/claude-scientific-writer](https://github.com/K-Dense-AI/claude-scientific-writer)（MIT，HEAD `9820740`，核读 `scientific-writing/references/writing_principles.md`） | 准确性先于流畅度、不设一刀切句长/引用密度硬配额、一词一义、离线零依赖脚本架构 | 临床医学报告清单（CONSORT/PHI）与重型 JSON 脚手架不在本技能范围 |
+| 学术方法论与语篇标准：Mensh & Kording（*PLOS Comput Biol* 2017，DOI `10.1371/journal.pcbi.1005619`，已读全文 XML）、Kobak 等（*Science Advances* 2025，DOI `10.1126/sciadv.adt3813`，已读全文 XML）、Swales CARS、AllenAI SciCite（Apache-2.0）、北大 SciDTB；LCR-ADS-Lab/TAACO（CC BY-NC-SA，只借相邻句词项衔接口径，未拷代码） | 段落与全篇递归 C-C-C（语境—内容—结论）骨架、避免话题之字跳动、重起炉灶优于对坏段落小修小补、以 CARS + SciCite + Topic-Stress 作逐句剖析封闭标签 | *Science Advances* 2025 针对 1500 万篇生物医学摘要超额词表，仅佐证“LLM 留下表面风格词印记但表面去词不解决论证结构”；未将任何 CC BY-NC-SA 代码拷入本库；`shangzongjiang/paper-writer-skills` 因无明确 LICENSE 仅作方向观察未克隆 |
+| 17 篇分层顶刊量化实证（24 节，含英文 OA 与中文核心顶刊；深层句法接入 [spaCy](https://github.com/explosion/spaCy) MIT 与 [TextDescriptives](https://github.com/HLasse/TextDescriptives) Apache-2.0） | 确立 5 项强区分信号：编年作者主语比（英顶刊 0%、中顶刊 10%）、单句综合引用率（英 54%–71%、中 39%）、因果/平推连接词比（顶刊 1.1–3.7）、中文术语稳定度 MTLD（中顶刊 ~78）与句际 Topic-Stress 接力（中顶刊 ~0.88），以及 `--deep` 主谓依存距离 `svDist`（英 Nature 3.05、中顶刊 2.78–3.16）与英文 Nature 短依存带（`tdDep` 3.25、`subjOff` 2.35）；补充实证确立引文槽位颗粒度（同质 1 句 1 槽占 62%–79%、精准归因允许 1 句 2 槽、反 ≥3 单篇长子句伪综合）、反同段相邻句重复单引（结合 APA 7 / IEEE / Nature 过引规范与本地 81 段中文真刊 0/34 实测）、反中文段首孤立短贴签/空宣示句（本地中文真刊段首中位 74 字、≤22 字占比 0%）、反正文叙事斜线拼接短语 `A/B`（结合 GB/T 15834—2011 §4.17、APA 7 / CMOS / IEEE / Nature 规范与本地 11.4 万字中文真刊仅 0.26/万字实测，放行单位、分数、代码/URL、固定技术缩写与受限表头）、控正文特指/强调引号 `“”`（结合 APA 7 / Nature 禁强调引号＋首现即止原则与本地 11 篇中文真刊中位 0.00/千字、均值 0.14/千字实测，放行直接引语与单次新造词首现，并同步修正 `ai_tone_detect.py` 引号 F 指纹注释避免通识/学术方向倒挂）、控正文解释性长括号夹注与括号嵌套（APA 7 / Nature，放行缩写首现、引文与统计/图表定位）、前向逻辑单调性（禁先用后定义与结论因果倒挂，区分合法章节导览）、中文正文西文/数字紧排（遵循中文期刊/学位论文排布与 GB 3101 数值—单位留空例外）、英文顶会顶刊两大正文引用体系（ICML/ICLR/ACL 著者-出版年制仅写姓 Surname vs. Nature/IEEE/GB/T 7714 顺序编码制）与文末参考文献悬挂缩进＋两端对齐（严禁分散对齐，长 URL/DOI 合理断行）及语态分工（综述主动优先、中顶刊显性被动 9.5%、Nature 引言 20.0%，中文承接焦点优先用无标记受事主语） | 属于小样本探索校准，阈值全部标为起草期诊断提示非交付失败门；实证纠偏四项直觉假说：（1）中文期刊自身仍残留弱动词套语（中位 2.6/千字），须结合 Nature/Science 零废话标准择优而学；（2）中文裸词级平均依存距离 `spacy_dep_dist_mean` 因长流水句较高（3.93–4.00），不得用作中文硬失败门；（3）“一句只能有一个引文位置”不成立（Nature 1 句 2 槽达 30.8%），真正须拦截的是句内多篇单引文长子句伪综合与同段相邻句无间隔重复单引（中间插他文、跨段或不同页码定位例外）；（4）“零被动一刀切”不成立，强行全改主动会破坏 Topic-Stress 连贯；`prose_audit.py` 默认维持纯 Python + `jieba` 零重依赖，`--deep` 按需启用 |
+
+**方法章反软件工程过程化、公式极简自足与简朴框图增量（2026-12-07，跨会话长稿复盘＋开源横向核对）**：起因于多轮学位开题报告与方法章改写实践暴露：仅靠引言/综述规则无法阻止模型在读取代码与任务卡后将方法方案章写成“软件工程过程化说明书 / 状态机运行日志”、产生漏主语电报短句链、混入运维账务黑话与生造缩略词，或在求解节滥用跨节裸公式编号充当行文拐杖。经本地只读核对 `SNL-UCSB/paper-writing-skill`（`section_rhetorical_moves/design.md`：“Lead with the abstraction, not the implementation；禁从解析配置等底层设施起笔”）、`Master-cai/Research-Paper-Writing-Skills`（MIT，`method/example-of-the-three-elements.md`：模块“瓶颈动机→数学表示映射→机制性质”三要素）、`labarba/sciwrite`（MIT，`section-guidance.md`：引言禁泄方法细节）及 `sylvainhalle/textidote`（GPL-3.0，仅观察其剥离数学环境查行文机制，未引任何代码或依赖），并横向对比 `LifelongLazyLearner/qu-ai-wei`（MIT）、`AIScientists-Dev/academic-humanizer`（MIT）与 `crabin/paper-humanizer-skill` 后确认：本仓既有三阶段脚本链已覆盖通用套语与守恒检查，不另建第二套去 AI 味包或第四个脚本，全部原位融入 `WC4—WC6`、`W1—W5`、`M1—M4`、`F1/F3` 与 `prose_audit.py`（新增 `--section method`）。边界与反例：不禁止计算机系统或软件工程学科本身的正式术语（仅拦截将通用算法/物理问题写成运维账本与代码执行流）；合法单次“见图 1/式(4-1)”定位不计错误，仅拦截单段密集裸公式编号填空式回引与“详见第 X 章”机械缝合语；简朴纯白底框图规范面向方法架构与流程图，定量数据图配色仍按 `figure-craft` `FIG8` 执行。
+
 ## figure-craft：科研图件
 
-**nature-figure 摘编**：契约、语义色族、刊印与渲染检查、多面板架构、图注最小项来自 nature-figure v2.8.0（Apache-2.0，本地只读摘编，未运行其脚本）；原"四原型"只保留排布骨架（定量网格、图像加定量、非对称混合），示意图与架构图不在本技能范围。迁移保留原边界：期刊毫米、字号与色板 hex 不作通用规则，未知填 null；AI 生图路线、后端排他约束与脚本分发不引入。
+**nature-figure 摘编**：契约、语义色族、刊印与渲染检查、多面板架构、图注最小项来自 nature-figure v2.8.0（Apache-2.0，本地只读摘编，未运行其脚本）；原"四原型"只保留排布骨架（定量网格、图像加定量、非对称混合），该摘编只提供数据图依据，示意图与架构图另依 FIG13—14 审读。迁移保留原边界：期刊毫米、字号与色板 hex 不作通用规则，未知填 null；AI 生图路线、后端排他约束与脚本分发不引入。
 
 **多面板与导出要点（nature-figure，2026-11-21 复核）**：[Yuan1z0825/nature-skills](https://github.com/Yuan1z0825/nature-skills) 的技能索引与 README（只读，未读其内部全部文件）。采纳：三级面板层级（总览→偏离→关系）、最终尺寸出图、SVG 保留文本节点的 rcParams 思路、渲染后文字与图形碰撞审计的存在性。改写为 FIG7、FIG10。边界与反例：不把其模板当默认，不引入其 AI 生图与脚本分发。
 
@@ -177,15 +203,17 @@
 
 R1—R5 与风格契约卡直接提炼自两篇交流报告的重写实战（诊断证据：段长变异系数 0.38→0.45 / 0.20→0.37，单一宽度带段落从 58/80、67/71 集中降为四档分布，行首禁则 4/5 处归零，元话语 26→9 / 42→14 次）。适用：非投稿文体；判断依据是"重写是否丢事实、是否用分析腔元话话替代直接陈述"，不是篇数或字数。
 
-## turn-report：逐轮汇报
+**学术答辩与汇报演示双轨规范 R6（2026-12-07）**：提炼自多轮硕士开题答辩演示文稿与逐页口头汇报稿的导师审阅及修订实战，并结合 Michael Alley 的 Assertion-Evidence 科学演示认知负荷原则（完整句论断降低冗余与分心负荷，细节推导入讲稿备注）及 GitHub 开源演示技能（`PHY041/claude-skill-academic-ppt`、`hplgit/MAlley-slide-templates`、`wetlink/ppt-maker-skill`，仅对照设计边界，未引入外部生成脚本）。采纳：评委信息自足（禁引报告公式号）、单向认知递进序、屏显主谓完整句与现状页零学者人名、方案页“针对问题→方法思路”与评价指标页零公式模块框、东亚字体真加粗左对齐及 1:1 逐页口头讲稿协同。边界与反例：不强制套用美式满幅顶栏句标题覆盖国内高校固定眉栏模板；字数密度与页数随实际答辩限时调整，不设固定页数硬门槛。
 
-**知识限度免责与结论先行（2026-11-20）**：来源为 [Wikipedia: Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing)（CC BY-SA，WikiProject AI Cleanup 维护；只取模式分类与其对"统计上最可能的表达"这一成因的解释，不逐字复制其文本）、[blader/humanizer](https://github.com/blader/humanizer)（MIT，26 模式；重点采纳 #22 聊天残留、#23 知识限度免责与猜测、#26 重讲读者已知并主张"先给决定"；采纳其"单一弱信号不单独触发、需与另一信号共现"的门控做法）与 Humanizer-zh（MIT，中文词表参考，实施时复核许可证）。适用：逐轮汇报、任务完成说明与变更说明。边界与反例：不采纳其"加人味"目标（其 README 亦自称不试图骗过检测器），本技能只管决策是否清楚；不做作者归属判断；不删限定条件、单位与未做声明；不搬英文专属特征（破折号、弯引号、格式徽章）。
+## turn-report：正式结论与交付
+
+**知识限度免责与结论先行（2026-11-20）**：来源为 [Wikipedia: Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing)（CC BY-SA，WikiProject AI Cleanup 维护；只取模式分类与其对"统计上最可能的表达"这一成因的解释，不逐字复制其文本）、[blader/humanizer](https://github.com/blader/humanizer)（MIT，26 模式；重点采纳 #22 聊天残留、#23 知识限度免责与猜测、#26 重讲读者已知并主张"先给决定"；采纳其"单一弱信号不单独触发、需与另一信号共现"的门控做法）与 Humanizer-zh（MIT，中文词表参考，实施时复核许可证）。适用于正式汇报、任务完成说明与重要变更说明，简单问答直答。边界与反例：不采纳其"加人味"目标（其 README 亦自称不试图骗过检测器），本技能只管决策是否清楚；不做作者归属判断；不删限定条件、单位与未做声明；不搬英文专属特征（破折号、弯引号、格式徽章）。
 
 **校准而非去防御（2026-11-20）**：来源为 [Conformal Linguistic Calibration](https://arxiv.org/abs/2502.19110)（事实性与具体性之间存在可调的权衡，说明"说得更具体"与"说得更可能对"不是同一件事）、El Attar 等 2026（[arXiv 2606.04177](https://arxiv.org/abs/2606.04177)，写作特征随模型与文体变化，不宜作身份判据）与 humanizer-pro 自报的误报 0.2%、命中 3.1%（统计型检测不可靠）。采纳：五档强度映射，以及"过防御与过自信是同一错的两端"。适用：一切对外汇报的措辞强度。边界与反例：不以统计特征判定"AI 味"；不要求用户交代生成模型；未知来源文本照常按结构判；有依据的单次"可能"是准确而非防御。
 
 **缩写首现（2026-11-20）**：来源为 [Microsoft Style Guide · Acronyms](https://learn.microsoft.com/en-us/style-guide/acronyms)（全称后接括号缩写、后续直接用、只用在读者熟悉的缩写上、不为产品名造缩写）、[IEEE 802 编辑规则](https://mentor.ieee.org/802.15/dcn/10/15-10-0324-09-0000-wg-editors-instructions.pdf)（全称小写，专名除外）与国家标准 GB/T 7713.1—2006《学位论文编写规则》及高校实施细则（中文缩略词首现注明全称，外文缩略词在译名后用圆括号注明原词全称）。采纳：首现格式、一篇一次、集中登记、单位与代码例外、全称未知标"待核"。适用：汇报、文档与图注中的术语首现。边界与反例：不复制上述文本原文；不把"展开"当义务——能用中文全称就不用缩写；不臆造英文全称；不为凑格式把单位、文件格式或代码标识符展开。
 
-**结论先行的既有实践（2026-11-20）**：Plain Writing Act 2010 与 BLUF（Bottom Line Up Front，结论前置）作为公开先例；ASD-STE100 简化技术英语（ASD 标准，版权归 ASD，仅取"一句一义、主动语态、避免名词堆叠"的思想，不复制规则与受控词表）。内部复用 report-writing 的 R4 直接陈述、paper-writing 的 W9/W10 与成稿去 AI 味检测与语义判据（A/B/C 分级；该文件的 X 级在本技能改称 P 级，避免同名异义）、论文组织与语言规范的"缩写首次给全称、不编造缩写展开词"。边界：文档成稿仍归 W9；本技能不复制其判据，只做逐轮汇报的结构与措辞。
+**结论先行的既有实践（2026-11-20）**：Plain Writing Act 2010 与 BLUF（Bottom Line Up Front，结论前置）作为公开先例；ASD-STE100 简化技术英语（ASD 标准，版权归 ASD，仅取"一句一义、主动语态、避免名词堆叠"的思想，不复制规则与受控词表）。内部复用 report-writing 的 R4 直接陈述、paper-writing 的 W9/W10 与成稿去 AI 味检测与语义判据（A/B/C 分级；该文件的 X 级在本技能改称 P 级，避免同名异义）、论文组织与语言规范的"缩写首次给全称、不编造缩写展开词"。边界：文档成稿仍归 W9；本技能不复制其判据，只处理交付时的结构与措辞。
 
 **完成声明需可验（2026-11-20）**：参考 [obra/superpowers](https://github.com/obra/superpowers) 的 verification-before-completion 技能（只读，未运行），采纳"没有运行验证不得声称完成"。边界：不引入其审批菜单、每轮全量测试与嵌套流程；T2 只要求在汇报里标注证据状态，不改变项目既定的验收流程。
 
@@ -207,7 +235,7 @@ R1—R5 与风格契约卡直接提炼自两篇交流报告的重写实战（诊
 
 **有界循环原语（2025—2026 社区对照）**：[agentsop 的跨框架对照](https://github.com/agentsope/skillalchemy/blob/955562e4416c483da946e9c95a1c3974ac52df3c/skills/agentsop-bounded-loop/references/R2-cross-framework.md)列出 LangGraph `recursion_limit=25`、OpenAI Agents SDK `max_turns`，并指出"把上限调高来修循环"是已知陷阱。采纳为 E5 的"不静默放宽"。边界：第三方技能库整理，未经独立验证；不同框架语义不可直接换算。
 
-**两次停手的工程经验（社区 CLAUDE.md）**：[claude-code-guide](https://github.com/ytrofr/claude-code-guide/blob/refs/heads/main/best-practices/BEST-PRACTICES.md) 记录"同一 bug 两次失败必须停、先追踪数据流再改"。采纳为默认阈值 2（E5）。边界与反例：个人工程经验，非对照评测；阈值可被任务覆盖，改则写明。
+**两次停手的工程经验（社区 CLAUDE.md）**：[claude-code-guide](https://github.com/ytrofr/claude-code-guide/blob/refs/heads/main/best-practices/BEST-PRACTICES.md) 记录"同一 bug 两次失败必须停、先追踪数据流再改"。E5 仅将反复失败视为重新诊断的信号。这是个人工程经验。有新的可复现原因时可在授权内继续，不能靠次数推断已无解。
 
 **时间压力与创造力（Amabile 等，HBR 2002）**：[Creativity Under the Gun](https://store.hbr.org/product/creativity-under-the-gun/R0208C)（摘要与 [APA 报道](https://www.apa.org/monitor/nov02/tickingclock.html)）。九千余份工作日记显示时间压力通常降低创造性探索，而当事人常自以为更努力。采纳为探索保护：预算压力不施加在"要不要想"（第二节）。边界：人类组织研究，迁移到 agent 属类比，不作因果外推。
 
@@ -223,6 +251,6 @@ R1—R5 与风格契约卡直接提炼自两篇交流报告的重写实战（诊
 
 ## project-agents：项目侧 AGENTS 模板
 
-**项目侧 AGENTS 模板（2026-11-20）**：来源为 [AGENTS.md 开放约定](https://agents.md/)与 [Codex 官方加载说明](https://learn.chatgpt.com/docs/agent-configuration/agents-md)（本文件"项目 AGENTS 入口与规则分层"条目已核）及 [HumanLayer 的指令文件经验](https://www.humanlayer.dev/blog/writing-a-good-claude-md)：项目入口保留长期原则、路径与按需读取路由，详细流程放技能内按需加载；目录发现不等于任意跨目录聊天都会加载目标项目文件。模板由一份真实项目的常驻约定抽象而来，删除全部项目名、目录、状态后端、领域参数与验收状态，只保留通用结构与占位符。适用：新建或改造研究项目的根 AGENTS.md。边界与反例：不携带来源项目的模型、预算、题名与验收状态；不复制技能正文，避免两处维护；占位符与 null 保留给使用方填写；模板随仓库分发，但不参与 research-max 自身的维护判断。
+**项目侧 AGENTS 模板（2026-11-20）**：来源为 [AGENTS.md 开放约定](https://agents.md/)与 [Codex 官方加载说明](https://learn.chatgpt.com/docs/agent-configuration/agents-md)（本文件"项目 AGENTS 入口与规则分层"条目已核）及 [HumanLayer 的指令文件经验](https://www.humanlayer.dev/blog/writing-a-good-claude-md)：项目入口保留长期原则与按需读取路由，路径由项目 README 登记，详细流程放技能内按需加载；目录发现不等于任意跨目录聊天都会加载目标项目文件。模板由一份真实项目的常驻约定抽象而来，删除全部项目名、目录、状态后端、领域参数与验收状态，只保留通用原则和任务入口。适用：新建或改造研究项目的根 AGENTS.md。边界与反例：不携带来源项目的模型、预算、题名与验收状态；不复制技能正文，避免两处维护；具体配置写在项目 README 或已启用的工具配置中；模板随仓库分发，但不参与 research-max 自身的维护判断。
 
-**项目 AGENTS 入口与规则分层（2026-11-12）**：核对 [AGENTS.md 开放约定](https://agents.md/)与 [Codex 官方加载说明](https://learn.chatgpt.com/docs/agent-configuration/agents-md)：项目入口保留长期原则、路径与任务路由，详细流程按需读取；目录发现不等于任意跨目录聊天都会加载目标项目文件。参考 [HumanLayer 的指令文件经验](https://www.humanlayer.dev/blog/writing-a-good-claude-md)及 [steipete/agent-scripts 的 AGENTS.MD](https://github.com/steipete/agent-scripts/blob/main/AGENTS.MD)中的精简常驻内容、按需查阅项目资料与验证实际结果的做法，不移植其特定工具、提交习惯或授权范围。用户提供的 AGENTS 样例仅作结构参考，文档里的命令不视为当前执行指令。此次按用户确认范围统一两项目原则与路由，保留各自任务状态入口；约 80 行、8 KiB 是本次项目维护目标，不冒称官方限制。
+**项目 AGENTS 入口与规则分层（2026-11-12）**：核对 [AGENTS.md 开放约定](https://agents.md/)与 [Codex 官方加载说明](https://learn.chatgpt.com/docs/agent-configuration/agents-md)：项目入口保留长期原则与任务路由，具体路径以项目 README 为准，详细流程按需读取；目录发现不等于任意跨目录聊天都会加载目标项目文件。参考 [HumanLayer 的指令文件经验](https://www.humanlayer.dev/blog/writing-a-good-claude-md)及 [steipete/agent-scripts 的 AGENTS.MD](https://github.com/steipete/agent-scripts/blob/main/AGENTS.MD)中的精简常驻内容、按需查阅项目资料与验证实际结果的做法，不移植其特定工具、提交习惯或授权范围。用户提供的 AGENTS 样例仅作结构参考，文档里的命令不视为当前执行指令。此次按用户确认范围统一两项目原则与路由，保留各自任务状态入口；约 80 行、8 KiB 是本次项目维护目标，不冒称官方限制。

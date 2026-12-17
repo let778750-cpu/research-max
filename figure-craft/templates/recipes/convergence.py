@@ -33,6 +33,8 @@ def main() -> int:
             ax.plot(evals, mid, color=color, linestyle=style, marker=marker, markevery=25, markersize=3,
                     label=R.text(args, f"算法 {chr(65 + k)}", f"Algorithm {chr(65 + k)}"))
         ax.set_yscale("log")
+        # 保持对数间隔，用等字号的小数刻度避免数学上标缩到刊印下限以下。
+        ax.yaxis.set_major_formatter("{x:g}")
         ax.set_xlabel(R.text(args, "函数评估次数", "Function evaluations"))
         ax.set_ylabel(R.text(args, "最优值误差（中位数，30 次）", "Best error (median of 30)"))
         ax.legend(loc="lower left")
