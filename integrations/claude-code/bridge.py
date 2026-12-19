@@ -225,6 +225,13 @@ def prepare(root, *, task_id, run_id, owner, workspace, inputs, writes, instruct
     token = f"{basis['version']} | {basis['sha256']}"
     prompt = f"""# 当前模块交接包
 
+## 研究目的与边界
+{task['goal']}
+
+## 验收条件
+{chr(10).join('- ' + x for x in task['acceptance_criteria'])}
+
+## 执行范围与版本
 - 任务：{task_id}
 - 尝试：{run_id}
 - 要求依据：{token}
@@ -233,16 +240,10 @@ def prepare(root, *, task_id, run_id, owner, workspace, inputs, writes, instruct
 - 允许写入：{', '.join(writes) or '无（仅返回检查结果）'}
 - 本轮最长运行秒数：{timeout}
 
-## 研究目的与边界
-{task['goal']}
-
 ## 输入与版本
 {task.get('inputs', '')}
 {chr(10).join('- ' + name + '：' + sha for name, sha in bindings.items())}
 所有相对路径以工作副本为基准。权威任务与计划由主持者维护。
-
-## 验收条件
-{chr(10).join('- ' + x for x in task['acceptance_criteria'])}
 
 ## 必要上下文与实施说明
 {notes}

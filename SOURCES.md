@@ -6,6 +6,20 @@
 
 先在本文件找到该规则的来源与边界；适用条件变化时同步更新对应条目，不默默放宽。新增经验先给适用范围、反例和验证依据，再进入技能正文。
 
+## 按问题选择工作量
+
+依据研究者对自主探索、证据严谨性和减少无益调用的要求，区分要解决的问题与记录问题的格式。普通查证可共用检索和阅读记录，系统综述仍需完整可复查的检索过程。零散联想可以先展开，足以改变研究判断的新想法仍须当轮查证。已有初判可供相同问题复用，出现不同机制、关键新证据或实质变更时要重审。
+
+正式主张、独立复核、缺文暂停、既定实验协议和投稿要求按原边界执行。写作可沿用等价提纲，保留多问题、复现与负结果的表达空间。现有方法是否失效、工具是否构成研究对象须由证据判断。单条评议可先独立分析，正式修回依旧逐条留痕和核查覆盖。
+
+## 独立意见、任务交接和图件选择
+
+- **选择吸收**　对照 [CCFA-Skills 的固定版本](https://github.com/mikubaka88/CCFA-Skills/tree/d5b507e7c1521c5da477df094fc5e57a6c7a37bb)。选题借鉴 [literature-grounded-evolution](https://github.com/mikubaka88/CCFA-Skills/blob/d5b507e7c1521c5da477df094fc5e57a6c7a37bb/ccf-idea-optimizer/references/literature-grounded-evolution.md) 的近邻反查，把替换后的主张拉回原文重验。实验采用 [evidence-design](https://github.com/mikubaka88/CCFA-Skills/blob/d5b507e7c1521c5da477df094fc5e57a6c7a37bb/ccf-experiment-designer/references/evidence-design.md) 的问题导向，问缺这项检查会失去哪句主张。审稿参考 [plain-expert-review](https://github.com/mikubaka88/CCFA-Skills/blob/d5b507e7c1521c5da477df094fc5e57a6c7a37bb/ccf-paper-reviewer/references/plain-expert-review.md)，用正文反查重批评，改稿比对问题有没有解决。已有 D8、原文阅读、图源和验收入口继续复用。计算机会议经验不能决定别的领域如何论证，不移植整套技能、统一打分或强制重画。
+- **分别作答**　[LLM Council](https://github.com/karpathy/llm-council) 的匿名互评有助于分开主张和署名。评审共享错误材料时，多数或一致也可能错。重要结论靠独立原始依据或判别检查。普通修改和已定协议下的重复运行通常不会因再问一个模型而增加证据。用同一问题比较单答、独立补充、互审及跨模型的新增有效信息，并记录错误、成本和未解决处。不能从一个成功样例断言创造力普遍提高。
+- **委托正文**　参考 [Anthropic 的研究系统](https://www.anthropic.com/research/multi-agent-research-system)、[Antigravity 的提示建议](https://antigravity.google/docs/learn/prompting/) 和 [Open Deep Research 的任务提示](https://github.com/langchain-ai/open_deep_research/blob/main/src/open_deep_research/prompts.py)。给足上下文、可用材料、任务范围和验收依据，把技术回执与给人读的内容分开。用收件人能否复述目标、识别缺口、交回可查产物验收。长历史、角色口号和固定轮数不能解决缺证。独立首答不要预置主持者判断，反查阶段才提供具体异议。
+- **证据归属与工具**　借鉴 [Process Run Crate](https://www.researchobject.org/workflow-run-crate/profiles/process_run_crate/) 对输入、活动和产物的区分，保留关联而不要求项目改用另一套元数据。依据 [官方非交互接口](https://antigravity.google/docs/cli/headless/) 和 [终端沙箱说明](https://antigravity.google/docs/sandbox/?tab=cli) 校验实际回包与访问边界。个人客户端的工作目录隔离不等于操作系统隔离，更不能证明材料适合外发。只接收候选文本，不赋予对端项目写权。
+- **图件**　比较 [CCFA 的视觉设计资源](https://github.com/mikubaka88/CCFA-Skills/blob/d5b507e7c1521c5da477df094fc5e57a6c7a37bb/ccf-visual-composer/references/figure-design-library.md)、[PaperBanana](https://github.com/dwzhu-pku/PaperBanana)、[SciencePlots](https://github.com/garrettj403/SciencePlots) 和 [Scientific Visualization](https://github.com/rougier/scientific-visualization-book)。保留按科学关系检索参考、把图意与渲染分开、按相同尺度复核的做法。按学科、刊物和当前稿件阶段选参考，区分 Science 的[初稿](https://www.science.org/content/page/instructions-preparing-initial-manuscript)与[修回](https://www.science.org/content/page/instructions-preparing-revised-manuscript)要求。Nature 有自己的[制图规范](https://www.nature.com/documents/nature-final-artwork.pdf)及[生成式图像限制](https://www.nature.com/articles/d41586-023-01546-4)。风格包名称不能证明合规。数据图用可复算数值，生成概念草图不得充当实测图。 双端原生位图需核对各自的源文件。按 [Antigravity 的内置图像生成说明](https://antigravity.google/docs/subagents/) 区分委托模型、生成工具和实际图像。仅有文字答复或会话成功标志不足以证明出图。
+
 ## 科研协作与技能取舍
 
 - **分层与触发**　[OpenAI 的技能与提示设计](https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra)、[Harness Engineering](https://openai.com/index/harness-engineering/)、[Anthropic 的上下文工程](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents)及 [Agent Skills 写作建议](https://agentskills.io/skill-creation/best-practices)支持短入口、按需访问和清楚的适用条件。跨阶段的独立判断、授权和证据纪律常驻，具体方法由技能提供。模型名称、长度目标或某个团队的自动化程度不能直接成为通用配置。
@@ -56,6 +70,22 @@
 上述为文档与源码核查，未运行相关系统。规则场景走查只检查所查情形的适用性，不是成本或科研效果评测；对话轮次、文件读取量等代理指标不能冒充真实 token 或费用。题录、转换、阅读与接续字段复用既有记录，不建立第二套文献台账。
 
 ## research-execution：研究执行
+
+### 投稿经验的适用条件
+
+以下是《归档与复用》中检索问题的采纳依据。核验的是方法边界。个案的分数和命运不构成通行要求。
+
+- **局部表现与全程成功。** 相同的分步通过率可以对应完全不同的联合成功率，见领域示例。只有需要证明全程成功时才查联合记录。局部指标本身可以是恰当目标。
+- **系统比较与部件归因。** 两个部件同时变化时，同一观测差值既能由前者解释，也能由后者或交互作用解释。比较现成方案可保留整体差异，机制主张需另有识别依据。
+- **样本筛选与外推。** 两个总体在入选样本上可以完全相同，在未入选部分却不同。面向明确子集的结论无需代表全体。覆盖未知时保留缺口，排除样本本身不能确定偏差方向。
+- **评分权重与排名。** [Dynaboard §5.3–5.5](https://proceedings.neurips.cc/paper_files/paper/2021/file/55b1927fdafef39c48e5b73b5d61ea60-Paper.pdf#page=7)区分默认偏好、指标换算和用户选择。[期刊审稿与答复](https://nhess.copernicus.org/articles/26/5421/2026/nhess-26-5421-2026-discussion.html)及[发表版 §4.1.5](https://nhess.copernicus.org/articles/26/5421/2026/nhess-26-5421-2026.html)说明整体排序相近仍需核实指标含义。若一方在所有同向分项上均严格占优，非负归一化加权不会逆转顺序。正式规则内的描述无需证明所有偏好下均领先。
+- **评分一致与评价有效性。** 多位评分者可以一致执行一条错误的单位或容差规则。独立参照与等价输入可以暴露共同偏差。仅报告评分者一致性时不扩大为有效性结论。
+- **独立重复与运行重试。** [NeurIPS 作者回复](https://proceedings.neurips.cc/paper_files/paper/2019/file/fe4b8556000d0f0cae99daa5c5c5a410-AuthorFeedback.pdf)举例说明已有独立初始化能回答部分波动问题。继承状态的重试只描述该运行内的恢复。按实际变动来源选单位，不从案例继承重复次数。
+- **评审意见与投稿决定。** 对照[有实质争议仍录用的综合评审](https://proceedings.neurips.cc/paper_files/paper/2019/file/fe4b8556000d0f0cae99daa5c5c5a410-MetaReview.html)及[有积极意见但未进入下一轮的期刊记录](https://nhess.copernicus.org/preprints/nhess-2022-136/)。[ICLR 2027 作者指南](https://iclr.cc/Conferences/2027/AuthorGuidelines)另允许决定前撤回。流程按具体年份和场所复核，个人意见仍可用于提出质疑。
+
+投稿经验库由研究者和模型按当前问题自主选用。它提供可核查的先例、反例和方法边界。已有证据足以判断时，额外查阅可能只会增加成本。[选择性检索实验](https://arxiv.org/html/2610.23554v1#S5)研究了特定任务上的检索策略，不能据此设定科研通用频次。
+
+### 研究执行的其他依据
 
 执行域规则主要提炼自真实合作的执行教训：强基线先建立且公平（"方法是否照抄、LLM 有何必要"）、所有方法同分时从逐例预测/实际执行/证据传播/决策改变定位、方案转为绑定产物与复核版本的验收任务、复核输出独立保存防止维护操作污染已验收证据、当前证据可更新而获取与决策历史保留。
 
