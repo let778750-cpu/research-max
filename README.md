@@ -32,13 +32,13 @@
 
 1. **科学规范**　主张须有相称证据。保留负结果和原分母，写明单位、独立样本和关键假设。公平对照，隔离测试数据，机械检查只证明所检项目。
 2. **协作偏好**　依据证据独立判断，用同行能读懂的话解释。写作偏好见 paper-writing 的示例。
-3. **项目配置**　研究对象、资源、投稿和排版等依项目确定，未知填 `null`，不继承示例取值。见 research-execution《协作与接续》的“项目配置域”。
+3. **项目配置**　研究对象、资源、投稿和排版等依项目确定，未知填 `null`，不继承示例取值；空白模板见 research-execution 的 `templates/项目骨架/submission_profile.json`。
 
 ## 可选执行组件（仅在用户指定具体任务时启用）
 
 | 组件 | 一句话 | 规则 | 命令与恢复 |
 |---|---|---|---|
-| 独立科研讨论与限定小任务 | 分别成案、交叉质疑、核验证据，按需接入外部模型 | [接续与复核](research-execution/references/协作与接续.md#独立研究与交叉质疑) | [Antigravity 接入](integrations/antigravity/README.md) |
+| 独立科研讨论与限定小任务 | 分别成案、交叉质疑、核验证据，按需接入外部模型 | [接续与复核](research-execution/references/协作与接续.md#独立研究与交叉质疑) | [Antigravity 接入](integrations/antigravity/README.md) · [Codex 接入](integrations/codex/README.md) |
 | 跨 Harness 执行 | 主持会话把指定模块派给另一 Harness 执行，返回后审核 | [跨Harness任务执行](research-execution/references/跨Harness任务执行.md) | [Claude Code 桥接](integrations/claude-code/README.md) |
 | GitHub 过程记录 | 用一个总览 Issue 与模块 PR 展示推进，任务状态仍只在 Markdown | [GitHub模块记录](research-execution/references/GitHub模块记录.md) | [GitHub 记录组件](integrations/github/README.md) |
 

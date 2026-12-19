@@ -2,6 +2,13 @@
 
 本文件记录迁移、实施验证、测试计数与哈希快照等**过程史**；规则来源与边界见 [SOURCES.md](SOURCES.md)，规则正文见各技能 `references/`。过程记录只描述当时版本，不构成现行验收依据；现有回归以随附测试重新运行为准。
 
+## 2026-12-19 R20：core/codex 接入、manuscript 模式与文献按用途分级
+
+- 新增 `integrations/core/harness.py` 共用原语与 `integrations/codex` 独立 CLI 适配器（支持 `--blind`、`--image`、`doctor --probe`、JSONL 审计与新旧布局 `inspect`）；`integrations/antigravity/bridge.py` 迁移至 core、3 文件布局与任意 `gemini-*` 模型名。
+- `research-execution/templates/跨Harness交接.md` 新增 `manuscript` 冷读者审稿模式，强化 `challenge` 反顺从裁决；`project-agents/AGENTS.md` 升至 R20，文献与 `research-topic` D8 改为按用途分级与仅暂停依赖结论。
+- 去重：`SKILL.md`/`协作与接续.md`/`跨Harness任务执行.md`/`AGENTS.md` 删除重复暂停条款、两节冗余与 8 处 `SOURCES.md` 纯文本提及，`figure-craft/绘图补强计划.md` 移至 `docs/plans/`，39 份 references 总字节 306,801→293,817。
+- 测试计数：`integrations`（core 5 + codex 8 + antigravity 18 = 31/31）、`claude-code` 40/40 全过；`不得拆分同题` 全仓 0 命中。
+
 ## 2026-12-19 按问题选择科研方法（配套模板 R19）
 
 - 区分开放联想、会改变研究判断的新想法和正式验证。相近问题可共用查证记录，独立意见按证据变化复核。普通查证不套系统综述，单条评议不要求先整理整轮修回材料。

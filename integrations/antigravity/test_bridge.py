@@ -3,11 +3,19 @@
 import json
 import os
 from pathlib import Path
+import sys
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
-import bridge as b
+
+if __package__:
+    from . import bridge as b
+else:
+    AGY_DIR = Path(__file__).resolve().parent
+    if str(AGY_DIR) not in sys.path:
+        sys.path.insert(0, str(AGY_DIR))
+    import bridge as b  # noqa: E402
 
 QUESTION = """# 核实数量
 ## 要解决的问题
@@ -77,7 +85,8 @@ class TestHandoff(unittest.TestCase):
 
     def test_independence_and_modes(self):
         self.assertEqual(
-            set(b.guidance()[1]), {"idea", "verify", "design", "challenge", "execute", "figure"}
+            set(b.guidance()[1]),
+            {"idea", "verify", "design", "challenge", "execute", "figure", "manuscript"},
         )
         text = self.prep()
         self.assertNotIn("主持方私有初答", text)
@@ -125,7 +134,7 @@ class TestHandoff(unittest.TestCase):
                 ValueError
             ):
                 self.dispatch()
-        self.assertFalse((self.folder / "started.json").exists())
+        self.assertEqual(b.read_json(self.folder / "run.json")["status"], "prepared")
 
     def test_drift_before_call(self):
         self.prep()
@@ -133,13 +142,20 @@ class TestHandoff(unittest.TestCase):
             self.send,
             self.root / "意见.md",
             self.folder / "BRIEF.md",
-            self.folder / "request.json",
         ]:
             blob = file.read_bytes()
             file.write_bytes(blob + b" ")
             with self.subTest(file=file), self.assertRaises(ValueError):
                 self.dispatch()
             file.write_bytes(blob)
+        rj = self.folder / "run.json"
+        orig = rj.read_bytes()
+        mod = b.read_json(rj)
+        mod["model"] = "gemini-other"
+        rj.write_text(json.dumps(mod), encoding="utf8")
+        with self.assertRaises(ValueError):
+            self.dispatch()
+        rj.write_bytes(orig)
 
     def test_independent_design_requires_local_opinion(self):
         self.args.first = None
@@ -158,26 +174,27 @@ class TestHandoff(unittest.TestCase):
     def test_start_and_result_identity(self):
         self.prep()
         self.dispatch()
-        for name, key, value in [
-            ("started.json", "extra_credits", True),
-            ("started.json", "model", "other"),
-            ("receipt.json", "conversation_id", ""),
-            ("receipt.json", "path", "../unsafe"),
+        rj = self.folder / "run.json"
+        original = rj.read_bytes()
+        for mutate_name, fn in [
+            ("extra_credits", lambda d: d["started"].__setitem__("extra_credits", True)),
+            ("started_model", lambda d: d["started"].__setitem__("model", "other")),
+            ("conversation_id", lambda d: d.__setitem__("conversation_id", "")),
+            ("path", lambda d: d.__setitem__("path", "../unsafe")),
         ]:
-            p = self.folder / name
-            original = p.read_bytes()
-            changed = b.read_json(p)
-            changed[key] = value
-            p.write_text(json.dumps(changed), encoding="utf8")
-            with self.subTest(key=key), self.assertRaises(ValueError):
+            changed = b.read_json(rj)
+            fn(changed)
+            rj.write_text(json.dumps(changed), encoding="utf8")
+            with self.subTest(mutate_name=mutate_name), self.assertRaises(ValueError):
                 b.inspect_run(self.root, "sample")
-            p.write_bytes(original)
+            rj.write_bytes(original)
 
     def test_return_not_acceptance(self):
         self.prep()
         record = self.dispatch()
         self.assertEqual(record["state"], "returned")
         self.assertFalse(record["accepted"])
+        self.assertEqual(sorted(p.name for p in self.folder.iterdir()), ["BRIEF.md", "REPORT.md", "run.json"])
         with self.assertRaises(ValueError):
             self.dispatch()
         Path(record["path"]).write_text("变更", encoding="utf8")
@@ -203,10 +220,11 @@ class TestHandoff(unittest.TestCase):
 
     def test_incomplete_run(self):
         self.prep()
-        b.save(
-            self.folder / "started.json",
-            dict(request=self.args.approve, model=self.args.model, tools="strict", extra_credits=False),
-        )
+        rj = self.folder / "run.json"
+        m = b.read_json(rj)
+        m["status"] = "running"
+        m["started"] = dict(request=self.args.approve, model=self.args.model, tools="strict", extra_credits=False)
+        rj.write_text(json.dumps(m), encoding="utf8")
         self.assertEqual(b.inspect_run(self.root, "sample")["state"], "started_without_receipt")
         with self.assertRaises(ValueError):
             self.dispatch()
@@ -264,12 +282,18 @@ class TestHandoff(unittest.TestCase):
             def test():
                 return b.doctor(self.cli, self.isolation, {"HOME": str(self.isolation)}, b.DEFAULT_MODEL)
 
-            self.assertTrue(test()["quota_available"])
+            res = test()
+            self.assertTrue(res["quota_available"])
+            self.assertEqual(res["warnings"], [])
+            # Plugin / MCP mismatch now warns instead of failing
+            for key, value in [("plugin", "active"), ("mcp", "active")]:
+                with self.subTest(warn_key=key), patch.dict(data, {key: value}):
+                    wres = test()
+                    self.assertTrue(wres["quota_available"])
+                    self.assertTrue(wres["warnings"])
             for key, value in [
                 ("usage", quota(0)),
                 ("login", "logged out"),
-                ("plugin", "active"),
-                ("mcp", "active"),
                 ("models", "other"),
             ]:
                 with self.subTest(key=key), patch.dict(data, {key: value}), self.assertRaises(
@@ -287,6 +311,53 @@ class TestHandoff(unittest.TestCase):
             (self.isolation / "GEMINI.md").touch()
             with self.assertRaises(ValueError), b.clean_session(self.isolation):
                 pass
+
+    def test_inspect_legacy_layout_and_flexible_model(self):
+        # Accept any gemini-* model name
+        self.args.model = "gemini-2.5-pro-preview"
+        self.prep()
+        self.assertEqual(b.inspect_run(self.root, "sample")["layout"], "new")
+
+        # Legacy layout under .research-harness/runs/<id>/
+        leg = self.root / ".research-harness" / "runs" / "legacy01"
+        leg.mkdir(parents=True)
+        brief_bytes = b"legacy brief\n"
+        (leg / "BRIEF.md").write_bytes(brief_bytes)
+        req_obj = dict(
+            version=1,
+            id="legacy01",
+            kind="idea",
+            model="gemini-4-neon-xhigh",
+            created=b.now(),
+            inputs={"问题.md": b.digest(self.send.read_bytes())},
+            first=None,
+            output=None,
+            brief_sha256=b.digest(brief_bytes),
+        )
+        req_path = leg / "request.json"
+        b.save(req_path, req_obj)
+        bound = b.digest(req_path.read_bytes())
+        b.save(
+            leg / "started.json",
+            dict(request=bound, model="gemini-4-neon-xhigh", tools="strict", extra_credits=False),
+        )
+        rep = leg / "REPORT.md"
+        rep.write_text("legacy answer\n", encoding="utf8")
+        b.save(
+            leg / "receipt.json",
+            dict(
+                state="returned",
+                request=bound,
+                path="REPORT.md",
+                sha256=b.digest(rep.read_bytes()),
+                reported_model="gemini-4-neon-xhigh",
+                conversation_id="cid-legacy",
+                total_tokens=42,
+            ),
+        )
+        insp = b.inspect_run(self.root, "legacy01")
+        self.assertEqual(insp["layout"], "legacy")
+        self.assertEqual(insp["state"], "returned")
 
 
 if __name__ == "__main__":
