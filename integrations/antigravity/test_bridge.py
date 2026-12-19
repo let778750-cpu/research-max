@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import sys
+import tempfile
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
@@ -40,9 +41,24 @@ def packet(model=b.DEFAULT_MODEL, permission="strict", step="agent_response", bo
     return "\n".join(json.dumps(e, ensure_ascii=False) for e in events)
 
 
+def clean_tmp_base():
+    """bridge.clean_session rejects work dirs whose ancestors hold project/rule marks
+    (e.g. ~/.gemini), so pick a temp base with clean ancestry: env, system temp, drive root."""
+    marks = (".git", "AGENTS.md", "GEMINI.md", ".agents", ".gemini")
+    for c in (os.environ.get("RM_TEST_TMP"), tempfile.gettempdir(), Path(__file__).resolve().anchor):
+        if c and Path(c).is_dir():
+            p = Path(c).resolve()
+            if not any((q / m).exists() for q in (p, *p.parents) for m in marks):
+                return str(p)
+    return None
+
+
 class TestHandoff(unittest.TestCase):
     def setUp(self):
-        tmp = TemporaryDirectory()
+        base = clean_tmp_base()
+        if base is None:
+            self.skipTest("no temp location with clean ancestry; set RM_TEST_TMP")
+        tmp = TemporaryDirectory(dir=base)
         self.addCleanup(tmp.cleanup)
         self.work = Path(tmp.name).resolve()
         self.root = self.work / "owner"
