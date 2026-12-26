@@ -468,8 +468,11 @@ class Research:
                 continue
             with ThreadPoolExecutor(max_workers=2) as pool:
                 futures = [pool.submit(self.work, a, n) for a in study.PARTIES]
-                for f in futures:
-                    f.result()
+            # Let both in-flight replies register known needs before notifying the owner.
+            for f in futures:
+                if f.exception():
+                    study.require_materials(self.state())
+                f.result()
 
 
 def archive_checked(folder):

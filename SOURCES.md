@@ -32,7 +32,7 @@
 - **发现问题与反证**　[Hamming](https://www.cs.virginia.edu/~robins/YouAndYourResearch.html)、[Feynman](https://calteches.library.caltech.edu/51/2/CargoCult.htm)、[Neel Nanda](https://forum.effectivealtruism.org/posts/hmBPqApDXvhLzbiFt/how-i-think-about-my-research-process-explore-understand)、[Heilmeier 的问题清单](https://www.darpa.mil/about/heilmeier-catechism)与 [AI-Research-SKILLs](https://github.com/Orchestra-Research/AI-Research-SKILLs/blob/main/21-research-ideation/creative-thinking-for-research/SKILL.md)供选题与突破瓶颈参考。采纳重要性、机制类比、假设反转、区分探索和验证、公开不利证据。经验与类比只启发假设，不能替代原始资料，不能要求每轮逐题作答。
 - **研究者明确约定**　用户和助手的实质性研究想法都允许先标待查，均须当轮检索，逐项核验全文后再推荐。复用合格版本，同一研究的不同版本不重复计证据。普通文字修订不自动产生科研主张，追问不构成实验授权。按材料、阶段和用途分别审读定量图、示意图、成稿与终稿，单靠排版文本提取无法确认裁切或遮挡。
 
-- **暂停边界与任务状态**　研究者要求必需文献缺失时合并已知缺件、短报并暂停本次研究，等通知、核验与补读后恢复，避免在关键证据缺席时继续推演。初筛和可选背景不触发。完好的原件转换失败先本地排查。旧任务只说明当时进度，不能替用户解除暂停。
+- **暂停边界与任务状态**　研究者要求合并已知必需缺件，短报、等待通知、核验并补读。是否暂停看本次研究对原件的依赖，旧清单既不自动阻断无关研究，也不解除原暂停。初筛、可选背景和本地转换故障不要求重下。允许收齐在途回执，不为凑清单再派发。
 
 ## 通用反例清单（任何来源项目的取值都不自动继承）
 

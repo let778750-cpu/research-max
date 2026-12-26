@@ -129,8 +129,10 @@ class ResearchTests(unittest.TestCase):
         self.init(decision="evidence")
         self.prepare(self.a)
         self.send(self.a, "need", item="附录", impact="影响可推广性", blocking=True)
-        with self.assertRaisesRegex(ValueError, "必需材料"):
-            self.send(self.b, "search", q="附录")
+        for op in ("read", "search", "sql"):
+            with self.assertRaisesRegex(ValueError, "^本场研究已暂停$"):
+                self.send(self.b, op, q="附录", ref="original")
+        self.send(self.b, "need", item="背景资料", impact="初筛", blocking=False)
         with self.assertRaisesRegex(ValueError, "必需"):
             self.submit(self.a)
         with self.assertRaisesRegex(ValueError, "停止自动重试"):

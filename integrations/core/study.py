@@ -199,10 +199,9 @@ def check_submission(folder, state, lane, req):
     require(not missing_evidence(lane), "尚缺必需证据，请先补齐并查阅或保留未完成状态")
 
 
-def require_materials(state):
+def require_materials(state, reason="研究已暂停，等待补齐必需材料"):
     require(not any(n["blocking"] and not n.get("resolved")
-                    for lane in state["lanes"].values() for n in lane["needs"]),
-            "研究已暂停，等待补齐必需材料")
+                    for lane in state["lanes"].values() for n in lane["needs"]), reason)
 
 
 def missing_evidence(lane):
@@ -334,7 +333,7 @@ def operate(folder, state, actor, lane, req):
     op = req["op"]
     phase = state["phase"]
     if op in {"search", "read", "sql"}:
-        require_materials(state)
+        require_materials(state, "本场研究已暂停")
     if op == "prompt":
         reply = read_item(folder, state, lane, dict(ref="brief", offset=req.get("offset", 0)))
         reply.update(phase=phase, inbox=list(lane.get("inbox", {})),
