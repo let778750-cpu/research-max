@@ -1,4 +1,4 @@
-"""Official agy client for a bounded, text-only exchange. Accept text only, reject reported tool steps."""
+"""Official agy client. Strict text exchanges and separately approved workspace experiments."""
 
 from __future__ import annotations
 
@@ -17,9 +17,10 @@ _INTEGRATIONS_DIR = Path(__file__).resolve().parents[1]
 if str(_INTEGRATIONS_DIR) not in sys.path:
     sys.path.insert(0, str(_INTEGRATIONS_DIR))
 
+from core import experiment, study  # noqa: E402
 from core.harness import (  # noqa: E402
     MAX_BYTES,
-    TEMPLATE,
+    TEMPLATE as TEMPLATE,
     atomic_write,
     digest,
     guidance,
@@ -29,6 +30,7 @@ from core.harness import (  # noqa: E402
     require,
     safe_name,
     under,
+    unique_run,
     write_json,
 )
 
@@ -154,15 +156,16 @@ def prepare(root, args):
     }
 
 
-def checked(root, run_id, approval=None):
-    target = folder(root, run_id)
+def checked(root, run_id, approval=None, *, existing=None):
+    target = existing if existing is not None else folder(root, run_id)
     run_file = under(target, "run.json")
     if run_file.is_file():
         m = read_json(run_file)
         bound = _request_binding(m)
         layout = "new"
     else:
-        target = legacy_folder(root, run_id)
+        if existing is None:
+            target = legacy_folder(root, run_id)
         req = under(target, "request.json")
         bound = digest(req.read_bytes())
         m = read_json(req)
@@ -196,10 +199,7 @@ def cli_path(value):
 @contextmanager
 def clean_session(work):
     parent = Path(work).resolve(strict=True)
-    require(parent.is_dir(), "需要独立的空白工作位置")
-    for p in (parent, *parent.parents):
-        for mark in (".git", "AGENTS.md", "GEMINI.md", ".agents", ".gemini"):
-            require(not (p / mark).exists(), "临时工作位置不得继承项目、规则或记忆")
+    experiment.check_work(parent)
     keep = {
         "SYSTEMROOT",
         "WINDIR",
@@ -257,8 +257,10 @@ def call(exe, cwd, env, argv, data="", seconds=45):
     return p.stdout, p.stderr
 
 
-def doctor(exe, cwd, env, model):
+def doctor(exe, cwd, env, model, *, scoped=False):
     def query(*args):
+        if scoped:
+            return experiment.run_cli([str(exe), "--no-server", *args], cwd, env, "", 55, plain=True)[0].strip()
         return call(exe, cwd, env, list(args))[0].strip()
 
     warnings = []
@@ -325,7 +327,7 @@ def exchange(exe, cwd, env, model, text, timeout):
         if re.search("deadline|timed? ?out|timeout", err, re.I):
             raise TimeoutError("CLI 超时")
         raise ValueError("CLI 报告警告或工具拒绝，不能视作成功")
-    events = [json.loads(l) for l in out.splitlines() if l.strip()]
+    events = [json.loads(line) for line in out.splitlines() if line.strip()]
     types = [e["event"] for e in events]
     require(
         types
@@ -371,6 +373,51 @@ def exchange(exe, cwd, env, model, text, timeout):
     )
 
 
+def _experiment(cwd, env, prompt, req, record):
+    exe = cli_path(os.environ.get("AGY_EXE"))
+    model = req["model"]
+    require(re.fullmatch(r"gemini-[a-z0-9._-]+", model) and req["sandbox"] == "proceed-in-sandbox",
+            "实验型号或权限不符")
+    preflight = doctor(exe, cwd, env, model)
+    require(not preflight["warnings"], "实验配置检测到插件或 MCP，请检查独立环境")
+    record["cli_version"] = preflight["version"]
+    settings = dict(agentMode="default", toolPermission=req["sandbox"], enableTerminalSandbox=True,
+                    useG1Credits=False, allowNonWorkspaceAccess=False)
+    argv = [str(exe), "--model", model, "--settings", json.dumps(settings), "--sandbox",
+            "--disable-slash-commands", "--input-format", "stream-json", "--output-format", "stream-json",
+            "--print-timeout", f'{req["timeout"]}s']
+    data = json.dumps(dict(event="user", message=dict(content=prompt))) + "\n"
+    events, err = experiment.run_cli(argv, cwd, env, data, req["timeout"])
+    require(events and events[0][1].get("event") == "init" and events[-1][1].get("event") == "result",
+            "实验事件流不完整")
+    first, last = events[0][1], events[-1][1]
+    init, result, cid = first["init"], last["result"], first["conversation_id"]
+    require(cid and init["model"] == model and init.get("permission_mode") == req["sandbox"]
+            and (result.get("conversation_id") or last.get("conversation_id")) == cid
+            and result["status"] == "SUCCESS" and not result.get("error"), "实验会话、权限或终态不匹配")
+    record.update(conversation_id=cid, reported_model=model)
+    starts = {}
+    for ts, event in events[1:-1]:
+        require(event.get("event") == "step_update", "意外实验事件")
+        step = event["step_update"]
+        tag, state, key = step["step_type"], step["state"], step.get("step_index")
+        require(step.get("conversation_id") == cid and not step.get("error") and state not in {"DENIED", "REJECTED"},
+                "实验出现会话冲突或工具拒绝")
+        if tag in {"user_input", "agent_response", "checkpoint", "model_response", "thinking"}:
+            require(state not in {"ERROR", "FAILED"}, "实验响应异常")
+            continue
+        require(tag == "run_command", "仅允许沙箱终端命令")
+        if state == "ACTIVE":
+            starts.setdefault(key, ts)
+        elif state in {"DONE", "FAILED", "ERROR"}:
+            code = step.get("exit_code")
+            ok = state == "DONE" and code == 0
+            record["execution"].append(dict(start=starts.pop(key, None), end=ts, status="ok" if ok else "failed",
+                                            exit_code=code, step=key))
+    require(not starts and not err.strip(), "命令未结束或 CLI 报告诊断，请核实权限与执行状态")
+    return result["response"]
+
+
 def dispatch(root, args):
     dest, m, text, key, layout = checked(root, args.id, args.approve)
     require(layout == "new", "旧布局记录仅供 inspect，不重复派发")
@@ -403,6 +450,7 @@ def dispatch(root, args):
             m["path"] = result_name
             m["report_sha256"] = digest(result.read_bytes())
             m.update(runtime)
+            m["execution_provenance"] = "text_only"
         except Exception as ex:
             m["status"] = "failed"
             m["finished_at"] = now()
@@ -449,7 +497,16 @@ def _inspect_legacy(target, m, bound, run_id):
 
 
 def inspect_run(root, run_id):
-    target, m, _, bound, layout = checked(root, run_id)
+    # Historical inputs are relative to their session, even after flattening.
+    target = unique_run(root, run_id)
+    record = under(target, "run.json")
+    if record.is_file() and read_json(record).get("kind") == "experiment":
+        return experiment.inspect(target, "antigravity")
+    session = target.parent
+    if session.name == "runs" and session.parent.name == ".research-harness":
+        session = session.parent.parent
+    require(session.is_relative_to(Path(root).resolve()), "请使用会话目录或上层 runs 目录核对输入")
+    target, m, _, bound, layout = checked(session, run_id, existing=target)
     if layout == "legacy":
         return _inspect_legacy(target, m, bound, run_id)
     status = m.get("status", "prepared")
@@ -482,6 +539,7 @@ def inspect_run(root, run_id):
                 path=str(file),
                 reported_model=m["reported_model"],
                 total_tokens=m.get("total_tokens"),
+                execution_provenance=m.get("execution_provenance", "unknown"),
             )
     return result
 
@@ -489,6 +547,8 @@ def inspect_run(root, run_id):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="cmd", required=True)
+    experiment.register(commands, DEFAULT_MODEL)
+    study.register(commands)
     for name in ("prepare", "doctor", "review", "execute", "inspect"):
         p = commands.add_parser(name)
         if name != "doctor":
@@ -511,6 +571,12 @@ def main():
             p.add_argument("--public", action="store_true")
             p.add_argument("--authorized", action="store_true")
     args = parser.parse_args()
+    if args.cmd == "research":
+        return study.cli(args, "antigravity")
+    if args.cmd == "prepare-experiment":
+        return experiment.prepare(args, "antigravity")
+    if args.cmd == "experiment":
+        return experiment.dispatch(args, "antigravity", clean_session, _experiment)
     if args.cmd == "doctor":
         with clean_session(args.work) as (cwd, env):
             return doctor(cli_path(args.agy), cwd, env, args.model)
@@ -524,7 +590,9 @@ def main():
 
 if __name__ == "__main__":
     try:
-        print(json.dumps(main(), ensure_ascii=False, indent=2))
+        result = main()
+        if result is not None:
+            print(json.dumps(result, ensure_ascii=False, indent=2))
     except (ValueError, KeyError, IndexError, TypeError, OSError, subprocess.TimeoutExpired) as exc:
         if isinstance(exc, (TimeoutError, subprocess.TimeoutExpired)):
             msg = "调用超时，未验收，仍可能消耗账号额度"

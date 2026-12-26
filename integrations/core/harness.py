@@ -9,6 +9,7 @@ import json
 import os
 from pathlib import Path
 import re
+import time
 from tempfile import NamedTemporaryFile
 from typing import Any
 
@@ -85,6 +86,23 @@ def inside(root: Path | str, rel: str) -> Path:
 under = inside
 
 
+def workspace_inventory(workspace, *, resolve=inside, skip_git=False):
+    """Hash the files actually present, without following directory links."""
+    root = Path(workspace)
+    result = {}
+    for base, dirs, files in os.walk(root, followlinks=False):
+        if skip_git and ".git" in dirs:
+            dirs.remove(".git")
+        for name in dirs:
+            resolve(root, (Path(base) / name).relative_to(root).as_posix())
+        for name in files:
+            if skip_git and name == ".git":
+                continue
+            relative = (Path(base) / name).relative_to(root).as_posix()
+            result[relative] = sha256_file(resolve(root, relative))
+    return result
+
+
 def atomic_write(path: Path | str, data: str | bytes, *, exclusive: bool = False) -> Path:
     dest = Path(path)
     dest.parent.mkdir(parents=True, exist_ok=True)
@@ -102,7 +120,16 @@ def atomic_write(path: Path | str, data: str | bytes, *, exclusive: bool = False
             tf.write(raw)
             tf.flush()
             os.fsync(tf.fileno())
-        os.replace(tmp_path, dest)
+        # Windows denies replace while another reader holds the target without FILE_SHARE_DELETE.
+        # Only retry the atomic rename, never rerun a client or a computation.
+        for delay in (0.01, 0.025, 0.05, 0.1, 0.2, 0.4, None):
+            try:
+                os.replace(tmp_path, dest)
+                break
+            except PermissionError as exc:
+                if delay is None or getattr(exc, "winerror", None) not in (5, 32, 33):
+                    raise
+                time.sleep(delay)
         tmp_path = None
     finally:
         if tmp_path is not None and tmp_path.exists():
@@ -216,11 +243,14 @@ class RunRecord:
     commands: list[str] = field(default_factory=list)
     flags: list[str] = field(default_factory=list)
     report_sha256: str = ""
+    execution_provenance: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         require(self.status in VALID_STATUSES, f"非法状态: {self.status}")
         data = asdict(self)
         data.pop("accepted", None)
+        if not self.execution_provenance:
+            data.pop("execution_provenance")
         return data
 
     def save(self, run_dir: Path | str) -> Path:
@@ -237,59 +267,56 @@ class RunRecord:
         return cls(**filtered)
 
 
-def find_runs(root: Path | str) -> list[dict[str, Any]]:
-    """Discover both new (<root>/<id>/run.json) and legacy (.research-harness/runs/<id>/receipt.json) runs."""
-    root_path = Path(root).resolve()
-    if not root_path.exists():
-        return []
-    found: dict[tuple[str, str], dict[str, Any]] = {}
+def run_dirs(root: Path | str, run_id: str | None = None) -> list[Path]:
+    """Locate direct runs, dated sessions and pre-migration Antigravity records."""
+    base = Path(root).resolve()
+    name = safe_name(run_id) if run_id is not None else "*"
+    paths = {base} if run_id is None or base.name == run_id else set()
+    for prefix in ("", "*/", ".research-harness/runs/", "*/.research-harness/runs/"):
+        paths.update(base.glob(prefix + name))
+    return sorted(p for p in paths if p.is_dir() and any(
+        (p / f).is_file() for f in ("run.json", "receipt.json", "request.json")
+    ))
 
-    def _add_new(run_json: Path) -> None:
-        run_dir = run_json.parent
-        rid = run_dir.name
-        data = read_json(run_json)
-        key = ("new", str(run_dir))
-        found[key] = {
-            "id": rid,
-            "layout": "new",
-            "dir": str(run_dir),
-            "record_path": str(run_json),
-            "status": data.get("status", "unknown"),
-            "data": data,
-        }
 
-    def _add_legacy(receipt_json: Path) -> None:
-        run_dir = receipt_json.parent
-        rid = run_dir.name
-        data = read_json(receipt_json)
-        key = ("legacy", str(run_dir))
-        found[key] = {
-            "id": rid,
-            "layout": "legacy",
-            "dir": str(run_dir),
-            "record_path": str(receipt_json),
-            "status": data.get("state", data.get("status", "unknown")),
-            "data": data,
-        }
+def unique_run(root: Path | str, run_id: str) -> Path:
+    matches = run_dirs(root, run_id)
+    require(matches, f"未找到运行记录: {run_id}")
+    require(len(matches) == 1, f"编号 {run_id} 不唯一，请将 --root 指向具体会话目录")
+    base = Path(root).resolve()
+    return matches[0] if matches[0] == base else inside(base, matches[0].relative_to(base).as_posix())
 
-    # New layout directly under root: <root>/<id>/run.json
-    for rj in sorted(root_path.glob("*/run.json")):
-        if rj.is_file():
-            _add_new(rj)
-    # Also support root itself being a run dir
-    if (root_path / "run.json").is_file():
-        _add_new(root_path / "run.json")
 
-    # Legacy layout: <root>/.research-harness/runs/<id>/receipt.json
-    legacy_base = root_path / ".research-harness" / "runs"
-    if legacy_base.is_dir():
-        for rec in sorted(legacy_base.glob("*/receipt.json")):
-            if rec.is_file():
-                _add_legacy(rec)
-    # Flattened legacy runs (e.g. <root>/<id>/receipt.json or <root>/<session>/<id>/receipt.json)
-    for pat in ("*/receipt.json", "*/*/receipt.json"):
-        for rec in sorted(root_path.glob(pat)):
-            if rec.is_file() and not (rec.parent / "run.json").is_file():
-                _add_legacy(rec)
+def _report_integrity(folder: Path, data: dict, status: str) -> str:
+    if status != "returned":
+        return "not_applicable"
+    expected = data.get("report_sha256") or data.get("sha256")
+    try:
+        report = inside(folder, data.get("path", "REPORT.md"))
+        if not report.is_file():
+            return "missing"
+        if not expected:
+            return "unverified"
+        return "ok" if sha256_file(report) == expected else "mismatch"
+    except (OSError, ValueError):
+        return "unreadable"
 
-    return sorted(found.values(), key=lambda x: (x["id"], x["dir"]))
+
+def find_runs(root: Path | str, run_id: str | None = None) -> list[dict[str, Any]]:
+    """Return dispatch status and independent, current report integrity."""
+    base = Path(root).resolve()
+    folders = [unique_run(base, run_id)] if run_id is not None else run_dirs(base)
+    records = []
+    for folder in folders:
+        new = (folder / "run.json").is_file()
+        file = folder / ("run.json" if new else "receipt.json")
+        if not file.is_file():
+            continue
+        data = read_json(inside(base, file.relative_to(base).as_posix()))
+        status = data.get("status", "unknown") if new else data.get("state", data.get("status", "unknown"))
+        records.append({
+            "id": folder.name, "layout": "new" if new else "legacy",
+            "dir": str(folder), "record_path": str(file), "status": status,
+            "report_integrity": _report_integrity(folder, data, status), "data": data,
+        })
+    return sorted(records, key=lambda x: (x["id"], x["dir"]))

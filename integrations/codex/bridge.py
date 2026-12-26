@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import argparse
+from contextlib import contextmanager
+from tempfile import TemporaryDirectory
 import json
 import os
 from pathlib import Path
@@ -18,6 +20,7 @@ _INTEGRATIONS_DIR = Path(__file__).resolve().parents[1]
 if str(_INTEGRATIONS_DIR) not in sys.path:
     sys.path.insert(0, str(_INTEGRATIONS_DIR))
 
+from core import experiment, study  # noqa: E402
 from core.harness import (  # noqa: E402
     RunRecord,
     atomic_write,
@@ -28,7 +31,6 @@ from core.harness import (  # noqa: E402
     now,
     privacy_scan,
     require,
-    safe_name,
     sha256_bytes,
     sha256_file,
 )
@@ -115,6 +117,7 @@ def build_env(
                 env[k] = v
     tmp_root.mkdir(parents=True, exist_ok=True)
     env["CODEX_HOME"] = str(home)
+    env["PYTHONUTF8"] = "1"
     env["TEMP"] = str(tmp_root)
     env["TMP"] = str(tmp_root)
     if redirect_profile:
@@ -331,6 +334,7 @@ def _run_subprocess(
     flags: list[str] = []
     json_events = 0
     blind_violated = False
+    executed = used_tool = False
 
     try:
         assert proc.stdin is not None
@@ -360,6 +364,7 @@ def _run_subprocess(
             is_exec, dedup_id, cmd_text = _extract_exec_event(ev)
             if not is_exec:
                 continue
+            used_tool = True
             if blind:
                 blind_violated = True
                 try:
@@ -371,6 +376,9 @@ def _run_subprocess(
                     except OSError:
                         pass
                 break
+            item = ev.get("item") or {}
+            if ev.get("type") == "item.completed" and item.get("type") == "command_execution":
+                executed |= item.get("exit_code") == 0 and item.get("status") == "completed"
             if cmd_text:
                 key = dedup_id or f"cmd:{len(commands)}:{cmd_text}"
                 if key not in seen_cmd_ids:
@@ -398,6 +406,8 @@ def _run_subprocess(
         "commands": commands,
         "flags": flags,
         "json_events": json_events,
+        "executed": executed,
+        "used_tool": used_tool,
         "stderr": "".join(stderr_chunks)[-2000:],
     }
 
@@ -511,8 +521,12 @@ def run_task(
     )
     record.save(run_dir)
 
-    blind_note = "\n严禁调用任何工具或执行任何命令，仅基于以上给定文本独立作答。" if blind else ""
-    stdin_prompt = f"{brief_text.strip()}\n\n## 本次分工（{mode}）\n{modes[mode]}{blind_note}\n"
+    stdin_prompt = f"{brief_text.strip()}\n\n## 本次分工（{mode}）\n{modes[mode]}\n"
+    if blind:
+        stdin_prompt += "严禁调用任何工具或执行任何命令，仅基于以上给定文本独立作答。\n"
+    elif os.name == "nt" and mat_records:
+        # Windows PowerShell 5 may encode its output pipe in the system code page.
+        stdin_prompt += "PowerShell 读取 UTF-8 材料可用 [Console]::OutputEncoding=[Text.UTF8Encoding]::new($false); Get-Content -Encoding UTF8 -LiteralPath <文件>\n"
 
     record.status = "running"
     record.started_at = now()
@@ -554,18 +568,77 @@ def run_task(
         record.status = "returned"
         record.reason = ""
         record.report_sha256 = sha256_file(report_path)
+        if res["executed"]:
+            record.execution_provenance = "readonly_command"
+        elif not res["used_tool"] and res["json_events"]:
+            record.execution_provenance = "text_only"
 
     record.save(run_dir)
     return {"run_id": run_id, "dir": str(run_dir), **record.to_dict()}
 
 
+@contextmanager
+def _experiment_session(work):
+    with TemporaryDirectory(dir=work, prefix="codex-exp-") as space:
+        base = Path(space)
+        cwd = base / "input"
+        cwd.mkdir()
+        env = build_env(home=DEFAULT_HOME, tmp_root=base / "tmp", profile_root=base / "profile")
+        yield cwd, env
+
+
+def _experiment(cwd, env, prompt, req, record):
+    exe = find_codex_exe()
+    require(exe is not None and req["sandbox"] == "workspace-write", "缺少独立客户端或实验权限不符")
+    home = Path(env["CODEX_HOME"])
+    cfg = home / "config.toml"
+    config = tomllib.loads(cfg.read_text(encoding="utf-8")) if cfg.exists() else {}
+    require(not (home / "AGENTS.md").exists() and not (home / "hooks.json").exists()
+            and not config.get("mcp_servers") and not config.get("hooks"), "实验配置继承了规则或外部工具")
+    argv = [*_cmd_prefix(exe), "exec", "--json", "--ephemeral", "--skip-git-repo-check",
+            "--ignore-rules", "--strict-config", "-C", str(cwd), "-m", req["model"],
+            "-s", req["sandbox"], "-c", "sandbox_workspace_write.network_access=false", "-"]
+    events, err = experiment.run_cli(argv, cwd, env, prompt, req["timeout"])
+    # Only completed shell calls provide execution evidence. Never save reasoning or raw output.
+    starts, answer = {}, ""
+    require(events and events[-1][1].get("type") == "turn.completed", "缺少完整 Codex 终态")
+    for ts, event in events:
+        kind, item = event.get("type"), event.get("item", {})
+        require(kind not in {"turn.failed", "error"} and not event.get("error"), "Codex 执行失败")
+        tag, key = item.get("type"), item.get("id")
+        require(tag not in {"mcp_tool_call", "web_search", "collab_tool_call"}, "实验出现额外工具")
+        if tag == "agent_message" and kind == "item.completed":
+            answer = item.get("text", "")
+        if tag == "file_change":
+            for change in item.get("changes", []):
+                path = Path(change["path"])
+                require((cwd / path).resolve().is_relative_to(cwd), "发现工作区外修改")
+        if tag != "command_execution":
+            continue
+        command = item.get("command") or ""
+        require(not _scan_outside_paths(command, [cwd, Path(env["TEMP"])]), "发现工作区外路径，需复核")
+        if kind == "item.started":
+            starts[key] = ts
+        if kind == "item.completed":
+            ok = item.get("status") == "completed" and item.get("exit_code") == 0
+            record["execution"].append(dict(start=starts.pop(key, None), end=ts, status="ok" if ok else "failed",
+                                            exit_code=item.get("exit_code"), command_sha256=sha256_bytes(command.encode())))
+    require(not starts and not re.search(r"denied|not permitted|permission required", err, re.I),
+            "命令未结束或客户端报告权限拒绝")
+    if err.strip():
+        record["diagnostics"] = "stderr_present"
+    return answer
+
+
 def inspect_runs(root: Path, run_id: str | None = None) -> dict[str, Any]:
-    runs = find_runs(root)
+    runs = find_runs(root, run_id)
+    for entry in runs:
+        record = entry["data"]
+        if record.get("kind") == "experiment":
+            experiment.check(Path(entry["dir"]), record, record["tool"])
     if run_id is not None:
-        safe_name(run_id)
-        matches = [r for r in runs if r["id"] == run_id]
-        require(bool(matches), f"未找到运行记录: {run_id}")
-        return matches[0]
+        require(runs, f"尚无运行回执: {run_id}")
+        return runs[0]
     return {"root": str(Path(root).resolve()), "count": len(runs), "runs": runs}
 
 
@@ -573,6 +646,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Isolated Codex CLI bridge")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
+    experiment.register(sub, DEFAULT_MODEL)
+    study.register(sub)
     p_doc = sub.add_parser("doctor")
     p_doc.add_argument("--probe", action="store_true")
     p_doc.add_argument("--codex")
@@ -603,6 +678,16 @@ def main(argv: list[str] | None = None) -> int:
     p_ins.add_argument("--run")
 
     args = parser.parse_args(argv)
+    if args.cmd == "research":
+        result = study.cli(args, "codex")
+        if result is not None:
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+        return 0
+    if args.cmd in ("prepare-experiment", "experiment"):
+        res = (experiment.prepare(args, "codex") if args.cmd == "prepare-experiment" else
+               experiment.dispatch(args, "codex", _experiment_session, _experiment))
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0
     if args.cmd == "doctor":
         res = doctor(
             codex_exe=args.codex,
@@ -636,12 +721,13 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if res["status"] == "returned" else 1
     res = inspect_runs(args.root, args.run)
     print(json.dumps(res, ensure_ascii=False, indent=2))
-    return 0
+    records = res["runs"] if args.run is None else [res]
+    return int(any(r["report_integrity"] in ("missing", "mismatch", "unreadable") for r in records))
 
 
 if __name__ == "__main__":
     try:
         raise SystemExit(main())
-    except (ValueError, OSError) as exc:
+    except (ValueError, OSError, KeyError, TypeError, IndexError) as exc:
         print(f"未通过：{exc}", file=sys.stderr)
         raise SystemExit(2)

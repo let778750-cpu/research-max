@@ -173,6 +173,27 @@ class TestCodexBridge(unittest.TestCase):
         insp = cb.inspect_runs(self.runs_root, "orbit01")
         self.assertEqual(insp["layout"], "legacy")
         self.assertEqual(insp["status"], "returned")
+        self.assertEqual(insp["report_integrity"], "missing")
+
+    def test_session_lookup_and_report_integrity(self):
+        for session in ("a", "b"):
+            folder = self.runs_root / session / "same"
+            folder.mkdir(parents=True)
+            report = folder / "REPORT.md"
+            report.write_bytes(b"original")
+            (folder / "run.json").write_text(json.dumps(
+                {"status": "returned", "report_sha256": cb.sha256_file(report)}), encoding="utf-8")
+        self.assertEqual(cb.inspect_runs(self.runs_root)["count"], 2)
+        with self.assertRaisesRegex(ValueError, "不唯一"):
+            cb.inspect_runs(self.runs_root, "same")
+        for expected in ("ok", "mismatch", "missing"):
+            record = cb.inspect_runs(folder.parent, "same")
+            self.assertEqual(record["status"], "returned")
+            self.assertEqual(record["report_integrity"], expected)
+            if expected == "ok":
+                report.write_bytes(b"changed")
+            elif expected == "mismatch":
+                report.unlink()
 
 
 if __name__ == "__main__":

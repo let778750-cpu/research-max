@@ -10,11 +10,13 @@
 用法（建议设置 PYTHONUTF8=1）：
   python writing_lint.py rhythm <稿件.md>
   python writing_lint.py parity <原稿.md> <新稿.md>
+  python writing_lint.py rates <单项结果段.md> <配对逐例.csv> 基线=列名 比较方法=列名
   python writing_lint.py layout <成品.pdf> --right <版心右缘pt> [--header <页眉首行文本>]
 
 退出码：0=无发现；1=有警告或失败；2=输入、路径或依赖错误。
 """
 
+import csv
 import json
 import re
 import sys
@@ -94,6 +96,79 @@ def cmd_rhythm(md_path):
             else ("警告" if findings else "通过")}
 
 
+_RATIO = re.compile(r"(?<![\d./])(\d+)\s*[/／]\s*(\d+)(?![\d/])")
+_CHANGE = re.compile(
+    r"(?P<up>高出|高了|高于|提高|增加|增长|上升|提升|higher|increased?)"
+    r"|(?P<down>低了|低于|降低|减少|下降|降幅|lower|decreased?)", re.I)
+_AMOUNT = re.compile(r"\s*(?:了|约|by\s+)?\s*(\d+(?:\.\d+)?)\s*(个百分点|百分点|percentage points?|[%％])", re.I)
+
+
+def _changes(text):
+    for word in _CHANGE.finditer(text):
+        value = _AMOUNT.match(text, word.end())
+        if value:
+            unit = "%" if value[2] in "%％" else "pp"
+            yield word.lastgroup, value[1], unit, word.start()
+
+
+def _result_marks(text):
+    """Compare linked quantities, not just isolated digits elsewhere in the draft."""
+    marks = {f"{a}/{b}" for a, b in _RATIO.findall(text)}
+    marks.update(("↑" if d == "up" else "↓") + value + unit for d, value, unit, _ in _changes(text))
+    return marks
+
+
+def cmd_rates(draft, source, baseline, comparison):
+    """Check two named rates in one result passage against paired binary outcomes."""
+    text = _read(draft)
+    pairs = [arg.partition("=") for arg in (baseline, comparison)]
+    if any(not name or not col for name, _, col in pairs) or any(pairs[0][k] == pairs[1][k] for k in (0, 2)):
+        raise ValueError("请分别指定 基线名称=列名 和 比较名称=列名")
+    totals = [0, 0]
+    n = 0
+    with Path(source).open(encoding="utf-8-sig", newline="") as stream:
+        rows = csv.DictReader(stream)
+        if any((rows.fieldnames or []).count(col) != 1 for _, _, col in pairs):
+            raise ValueError("两列必须在 CSV 表头各出现一次")
+        for n, row in enumerate(rows, 1):
+            for i, (_, _, col) in enumerate(pairs):
+                if row.get(col) not in ("0", "1"):
+                    raise ValueError(f"第 {rows.line_num} 行 {col} 缺列、缺测或非 0/1，先按研究口径计分")
+                totals[i] += int(row[col])
+    if not n:
+        raise ValueError("没有可核对的逐例数据")
+
+    findings = []
+    for (label, _, col), total in zip(pairs, totals):
+        # Restrict the match to a nearby clause. Other styles need human review.
+        matches = re.findall(re.escape(label) + r"[^，。；,;\n\d]{0,20}(\d+)\s*[/／]\s*(\d+)"
+                             r"(?:\s*[（(]\s*(\d+(?:\.\d+)?)\s*[%％])?", text)
+        if not matches:
+            findings.append({"级": "警告", "项": f"未定位 {label} 的分数，请核对", "依据": f"{col} {total}/{n}"})
+        for a, b, pct in matches:
+            if (int(a), int(b)) != (total, n) or (pct and not _rounded(pct, 100 * total / n)):
+                findings.append({"级": "失败", "项": f"{label} 与 {col} 不符", "应为": f"{total}/{n}"})
+    delta = 100 * (totals[1] - totals[0]) / n
+    changes = [(d, value, pos) for d, value, unit, pos in _changes(text) if unit == "pp"]
+    if len(changes) == 1:
+        direction, amount, pos = changes[0]
+        clause = re.split(r"[，,。；;\n]", text[:pos])[-1].strip()
+        # A comparison can also be written with the baseline as its subject.
+        reverse = clause.startswith(pairs[0][0]) and not clause.startswith(pairs[1][0])
+        signed = delta if (direction == "up") != reverse else -delta
+        if signed <= 0 or not _rounded(amount, signed):
+            findings.append({"级": "失败", "项": "百分点差值或方向不符"})
+    elif delta or changes:
+        findings.append({"级": "警告", "项": "无法唯一定位百分点比较，请核对方向"})
+    return {"命令": "rates", "来源": str(source), "分母": n, "分子": totals,
+            "比较减基线（百分点）": delta, "发现": findings,
+            "判定": "失败" if any(x["级"] == "失败" for x in findings) else "警告" if findings else "通过"}
+
+
+def _rounded(value, expected):
+    return abs(float(value) - expected) <= 0.5 * 10 ** -len(value.partition(".")[2]) + 1e-10
+
+
 def cmd_parity(orig_path, new_path):
     o, n = _read(orig_path), _read(new_path)
     problems = []
@@ -105,8 +180,14 @@ def cmd_parity(orig_path, new_path):
     miss_ref = [f"[{r}]" for r in refs if f"[{r}]" not in n]
     if miss_ref:
         problems.append({"级": "失败", "项": "引文编号缺失", "明细": miss_ref})
-    n_compact = re.sub(r"[,\s]", "", n)
-    miss_num = sorted({t for t in set(re.findall(r"\d[\d,.]*\d|\d", o)) if t.replace(",", "") not in n_compact})
+
+    def numbers(text):
+        return set(re.findall(r"\d+(?:\.\d+)?", re.sub(r"(?<=\d),(?=\d{3}(?:\D|$))", "", text)))
+
+    missing_marks = sorted(_result_marks(o) - _result_marks(n))
+    if missing_marks:
+        problems.append({"级": "警告", "项": "分数、变化方向或单位需回查", "明细": missing_marks[:20]})
+    miss_num = sorted(numbers(o) - numbers(n))
     if miss_num:
         problems.append({"级": "失败", "项": "数字token缺失", "值": len(miss_num), "明细": miss_num[:20]})
     oq = [re.sub(r"\s", "", q[2:]) for q in o.splitlines() if q.startswith("> ")]
@@ -115,7 +196,7 @@ def cmd_parity(orig_path, new_path):
         problems.append({"级": "失败", "项": "引语未逐字保留", "明细": miss_q[:3]})
     return {"命令": "parity", "原稿": str(orig_path), "新稿": str(new_path), "URL数": len(urls),
             "引文编号数": len(refs), "发现": problems,
-            "判定": "失败" if problems else "通过"}
+            "判定": "失败" if any(p["级"] == "失败" for p in problems) else "警告" if problems else "通过"}
 
 
 def cmd_layout(pdf_path, right, header=None):
@@ -159,6 +240,8 @@ def main():
             out = cmd_rhythm(args[1])
         elif len(args) >= 3 and args[0] == "parity":
             out = cmd_parity(args[1], args[2])
+        elif len(args) == 5 and args[0] == "rates":
+            out = cmd_rates(*args[1:])
         elif len(args) >= 2 and args[0] == "layout":
             right = float(args[args.index("--right") + 1]) if "--right" in args else None
             if right is None:
@@ -168,7 +251,7 @@ def main():
         else:
             print(__doc__)
             sys.exit(2)
-    except (ValueError, IndexError) as e:
+    except (ValueError, IndexError, OSError, csv.Error) as e:
         print(json.dumps({"error": f"参数错误: {e}"}, ensure_ascii=False))
         sys.exit(2)
     print(json.dumps(out, ensure_ascii=False, indent=2))

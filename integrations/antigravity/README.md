@@ -1,6 +1,8 @@
 # 用官方 Antigravity CLI 取得独立意见或候选文件
 
-适用范围是人已经授权的、可以分享的文字任务。先由主持者核对当前任务、全文断点、材料权限和费用边界。普通问答无需运行。项目无需安装服务，也无需新增任务表。使用已登录的官方 `agy` 和 Python 3.12 或更新版。程序不安装客户端、不切换账户、不使用 API 密钥、不自动付费或降档。
+主持或受邀的完整科研任务使用[独立研究协议](../独立研究.md)的 `research` 通道。由本端主持双端自动研究时，用 `antigravity/bridge.py research --auto`，按当轮授权添加 `--live` 和可选的 `--web`。由对端主持时不重复启动。它按本路返回证据和执行结果，封存后支持完整匿名报告与多轮互审。
+
+普通入口适用于人已授权且可以分享的文字任务。先由主持者核对当前任务、全文断点、材料权限和费用边界。普通问答无需运行。项目无需安装服务，也无需新增任务表。使用已登录的官方 `agy` 和 Python 3.12 或更新版。程序不安装客户端、不切换账户、不使用 API 密钥、不自动付费或降档。
 
 ## 先让人看懂要发什么
 
@@ -39,19 +41,19 @@ python -B bridge.py doctor --agy $cli --work $work
 python -B bridge.py prepare --root $root --id first --kind idea --brief 问题.md --first 初判.md
 ```
 
-`prepare` 离线生成 `.research-harness/runs/first/BRIEF.md` 和 `request.json`。第一份是实际外发全文，第二份是本地输入和版本绑定。初判仅本地校验。可选 `--input 文件` 可重复指定，按序加入全文。仅支持小型 UTF-8 文本和正斜线相对路径，合计最多 120000 字节。没有链接抓取、二进制图片投递或全项目上传。自动识别隐私的能力有限，逐项检查未公开想法、罕见数据组合、个人信息、凭据与授权。不要发送含敏感信息的日志。
+`prepare` 离线生成 `first/BRIEF.md` 和 `first/run.json`。第一份是实际外发全文，第二份是本地输入和版本绑定。初判仅本地校验。可选 `--input 文件` 可重复指定，按序加入全文。仅支持小型 UTF-8 文本和正斜线相对路径，合计最多 120000 字节。没有链接抓取、二进制图片投递或全项目上传。自动识别隐私的能力有限，逐项检查未公开想法、罕见数据组合、个人信息、凭据与授权。不要发送含敏感信息的日志。
 
 ```powershell
-Get-Content -Encoding utf8 -Raw -LiteralPath (Join-Path $root '.research-harness/runs/first/BRIEF.md')
+Get-Content -Encoding utf8 -Raw -LiteralPath (Join-Path $root 'first/BRIEF.md')
 # 审阅通过且当前有对应授权，才把 prepare 返回的 approval 填入下行
 $key = '替换为核过的摘要'
 python -B bridge.py review --root $root --id first --agy $cli --work $work --approve $key --authorized --public
 python -B bridge.py inspect --root $root --id first
 ```
 
-五种评议用 `review`。独立构思用 `idea`，交叉反查用 `challenge`，研究设计用 `design`，证据复查用 `verify`，构图文字建议用 `figure`。该模式不出图。需要原生位图须另行使用客户端的图像生成功能，实际收到并打开图片后才算交付。独立构思、设计与构图都用 `--first` 绑定自己的初判。新问题或第二轮各用新编号，互审只给必要匿名异议。完整模式文字从同一模板获取。各次绑定不要求反复向已授权的用户确认。参数不能代替真实授权。
+五种评议用 `review`。独立构思用 `idea`，交叉反查用 `challenge`，研究设计用 `design`，证据复查用 `verify`，构图文字建议用 `figure`。该模式不出图。需要原生位图须另行使用客户端的图像生成功能，实际收到并打开图片后才算交付。独立构思、设计与构图都用 `--first` 绑定自己的初判。限定文字任务的不同轮次使用新编号，短异议只能用于局部核对。完整研究使用独立研究通道传递全文和附件。完整模式文字从同一模板获取。各次绑定不要求反复向已授权的用户确认。参数不能代替真实授权。
 
-只在获准实施时用 `prepare ... --kind execute --out table.csv`，审阅后把上面的 `review` 改成 `execute`。对端交回一份纯文本候选，主持端原样写到本次 `output/`，与权威文件隔离。不要直接执行返回的代码或表格公式。先独立比对原始要求、边界及可复算结果，合格才按项目权限采纳。多文件实现或必须直接运行命令的任务超出此组件范围。
+只在获准实施时用 `prepare ... --kind execute --out table.csv`，审阅后把上面的 `review` 改成 `execute`。对端交回一份纯文本候选，主持端原样写到本次 `output/`，与权威文件隔离。不要直接执行返回的代码或表格公式。先独立比对原始要求、边界及可复算结果，合格才按项目权限采纳。多文件实现或运行命令使用单独获准的[独立实验入口](../README.md)。原有 `review` 和 `execute` 保持严格文本模式。实验仅接受沙箱命令与可核实的完成事件。如果本机无头模式不支持、权限不符或命令没有报告成功退出，不能据此认定对端实跑。
 
 ## 单独使用原生生图
 
@@ -59,8 +61,8 @@ python -B bridge.py inspect --root $root --id first
 
 ## 失效与接续
 
-- 通过 [CLI 的非交互接口](https://antigravity.google/docs/cli/headless/) 在临时工作位置用新的 HOME 发一条消息。禁止斜杠命令，使用 strict，关闭额外额度和工作区外访问请求。校验初始化的具体型号与权限、会话、步骤类型和终态。默认锁定 `gemini-4-neon-xhigh`，若型号更新先查 `agy models`，再明确用 `--model` 选择实有档位。模型自称不作证明。
+- 通过 [CLI 的非交互接口](https://antigravity.google/docs/cli/headless/) 在临时工作位置用新的 HOME 发一条消息。普通文本模式禁止斜杠命令，使用 strict，关闭额外额度和工作区外访问请求。校验初始化的具体型号与权限、会话、步骤类型和终态。默认锁定 `gemini-4-neon-xhigh`，若型号更新先查 `agy models`，再明确用 `--model` 选择实有档位。模型自称不作证明。
 - 云端仍会处理输入。干净工作目录、收紧客户端设置和事后拒收异常事件均不能提供操作系统级隔离，也无法阻止供应商留存。调用前核实[平台限制](https://antigravity.google/docs/sandbox/?tab=cli)。无法确认访问面或不允许云端处理时停用，保持单端初稿。禁止以登录文件复制、开启自动批准、改用付费服务等方式绕过失败。
 - `prepared` 尚未调用。出现 `started_without_receipt` 先核实外部是否仍在处理，不重复派发。`failed` 仅表示未获得可用回执，仍可能消耗额度。启动前失败先排查配置。模型调用默认等待 480 秒，可用 `--timeout` 在 1 至 600 秒之间指定。确认新尝试必要且在授权内才重新准备，保留旧记录。
-- `returned` 只说明收到通过传输校验的文本，`accepted` 始终为假。报告在 `REPORT.md`，候选文件在 `output/`。输入、发送正文或结果哈希改变时 `inspect` 报错，旧回执不能给新版本背书。哈希用于发现漂移，不能证明授权或抵御同时篡改所有本地文件。链接到所属过程记录，避免维护第二套状态。
+- 普通模式的 `returned` 只说明收到通过传输校验的文本，`accepted` 始终为假。可从会话目录或上层 runs 读取新旧记录，编号重复时指定会话目录。报告在 `REPORT.md`，候选文件在 `output/`。输入、发送正文或结果哈希改变时 `inspect` 报错，旧回执不能给新版本背书。哈希用于发现漂移，不能证明授权或抵御同时篡改所有本地文件。链接到所属过程记录，避免维护第二套状态。
 - `python -B -m unittest discover` 只跑离线测试，不消耗模型额度。

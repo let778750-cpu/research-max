@@ -375,6 +375,13 @@ class TestHandoff(unittest.TestCase):
         self.assertEqual(insp["layout"], "legacy")
         self.assertEqual(insp["state"], "returned")
 
+        # After flattening, the input files still belong to the session.
+        leg.rename(self.root / "legacy01")
+        self.assertEqual(b.inspect_run(self.work, "legacy01")["state"], "returned")
+        self.send.write_text("changed", encoding="utf8")
+        with self.assertRaisesRegex(ValueError, "输入已改变"):
+            b.inspect_run(self.root, "legacy01")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -27,6 +27,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "research-execution
 import research_infra as infra
 import markdown_tasks as md
 from process_scope import ProcessScope, alive
+from core import process_scope
+from core.harness import workspace_inventory
 
 RUN_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,79}\Z")
 AGREEMENT_KEYS = {"执行方式", "指定任务", "授权来源", "当前接手者", "派发"}
@@ -89,20 +91,7 @@ def inside(root, name):
 
 
 def inventory(workspace):
-    """Hash actual workspace files, excluding only Git's administrative area."""
-    result = {}
-    for base, dirs, files in os.walk(workspace, followlinks=False):
-        for name in list(dirs):
-            if name == ".git":
-                dirs.remove(name)
-                continue
-            inside(workspace, (Path(base) / name).relative_to(workspace).as_posix())
-        for name in files:
-            if name == ".git":
-                continue
-            relative = (Path(base) / name).relative_to(workspace).as_posix()
-            result[relative] = infra.digest(inside(workspace, relative))
-    return result
+    return workspace_inventory(workspace, resolve=inside, skip_git=True)
 
 
 def agreement(source):
@@ -444,7 +433,7 @@ def execute(root, run_id, owner, *, command=None, env_override=None):
     scope, proc, threads = None, None, []
     runtime.update(phase="running", controller_pid=os.getpid(), started_at=infra.now(),
                    ready_for_review=False, errors=[], runner_sha256=infra.digest(Path(__file__)),
-                   process_scope_sha256=infra.digest(Path(__file__).with_name("process_scope.py")))
+                   process_scope_sha256=infra.digest(Path(process_scope.__file__)))
     try:
         infra.write_new(active / "owner.json", {"run_id": run_id, "pid": os.getpid(), "owner": owner})
         infra.write_new(work_active / "owner.json", {"root": str(root), "run_id": run_id, "pid": os.getpid()})
