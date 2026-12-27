@@ -3,7 +3,8 @@ import json
 import re
 
 from .harness import digest, require
-from .study import PARTIES, complete, fingerprint
+from .study import complete, fingerprint
+from .participants import chair_packet, peer_packet, roster
 
 PAGES = ("实验索引.md", "互审与订正.md", "查证与收件.md")
 
@@ -49,7 +50,14 @@ def verify_delivery(state, key, call):
     from .research_delivery import challenge
     rec = call["attempts"][-1]
     prompt = call["prompt"]
-    tail = challenge(prompt.split("【核对点】")[0]) if rec.get("tail_checked") else ""
+    if key == "summary" or key.startswith("focus."):
+        count = len(state["rounds"]) if key == "summary" else int(key.split(".")[1]) - 1
+        require(0 <= count <= len(state["rounds"]), "主持轮次超出记录范围")
+        packet, last = chair_packet(state, count)
+        require("\n" + packet + "\n" in prompt, "主持投递遗漏报告或答辩")
+        tail = challenge(last)
+    else:
+        tail = challenge(prompt.split("【核对点】")[0]) if rec.get("tail_checked") else ""
     if tail:
         require(rec.get("tail_sha256") == digest(tail.encode()), "末项内容与送达材料不符")
     require(call["key"] == fingerprint([call["actor"], key, prompt, rec["web_requested"], tail]),
@@ -93,9 +101,19 @@ def verify_auto(state):
     if not auto:
         return
     calls = auto["calls"]
+    routes = roster(state, state["host"])
+    require(set(routes) == set(state["lanes"]) == set(auto["clients"]["models"]) == set(auto["order"])
+            and len(auto["order"]) == len(routes), "归档名单、匿名编号或模型记录不符")
     terminal = state["phase"] == "finished"
     seen = set()
+    if not state["simulation"] and "participants" in state:
+        for actor, lane in routes.items():
+            require(("model" not in lane or lane["model"] == auto["clients"]["models"][actor]) and
+                    ("effort" not in lane or lane["effort"] == auto["clients"]["efforts"].get(actor)),
+                    "实际配置与本场选择不符")
     if terminal:
+        require(all(lane["sealed"] and lane["versions"] for lane in state["lanes"].values())
+                and all(set(r["replies"]) == set(routes) for r in state["rounds"]), "缺少本场参与者的提交")
         require(len(state["rounds"]) >= auto["settings"]["rounds"], "未达到约定互审轮数")
         required = ["plan", "summary"] + [f"focus.{n+1}" for n in range(len(state["rounds"]))]
         require(all(calls.get(k, {}).get("reply") for k in required), "主持回执缺失")
@@ -107,17 +125,24 @@ def verify_auto(state):
         if not call.get("reply"):
             continue
         rec = call["attempts"][-1]
-        require(call["actor"] in PARTIES and rec["status"] == "returned" and rec.get("verified")
+        require(call["actor"] in routes and rec["status"] == "returned" and rec.get("verified")
                 and rec["frames"] and [z["marker"] for z in rec["frames"]] == rec.get("returned")
                 and fingerprint(call["reply"]) == call["reply_sha256"], "投递与回执不匹配")
         verify_delivery(state, key, call)
         who = call["actor"]
         if not state["simulation"]:
-            client = rec["client"]
-            require(client["transport"] == "native_cli" and client.get("session") and
-                    client["configured"] == auto["clients"]["models"][who] and
-                    client["session"] not in seen, "会话绑定或隔离失效")
-            seen.add(client["session"])
+            for attempt in call["attempts"]:
+                if attempt["status"] not in {"returned", "section"}:
+                    continue
+                client = attempt["client"]
+                model = auto["clients"]["models"][who]
+                require(client["transport"] == "native_cli" and client.get("session") and
+                        client["configured"] == model and client.get("actual") in (None, model) and
+                        client["session"] not in seen, "会话绑定或隔离失效")
+                if "participants" in state:
+                    require(client.get("client") == routes[who]["client"] and
+                            client.get("effort") == auto["clients"]["efforts"].get(who), "客户端或思考档位不符")
+                seen.add(client["session"])
         if key.startswith(("focus.", "summary")):
             require(rec.get("tail_checked"), "主持者未核对末项")
         if key == "plan" or key == "summary" or key.startswith("focus."):
@@ -148,9 +173,7 @@ def verify_auto(state):
                 continue
             ans = rnd["replies"][actor]["original"]
             ref = "peer:" + str(n)
-            other = next(a for a in PARTIES if a != actor)
-            source = (state["lanes"][other]["versions"][-1] if n == 1 else
-                      state["rounds"][n-2]["replies"][other])["anonymous"]
+            source = peer_packet(state, actor, n)
             require(source == lane["inbox"][ref] and complete(lane, ref) and
                     digest(source.encode()) == ans["received"], "互审材料与来源不匹配")
             matches = [c for k,c in calls.items() if k.startswith(f"{actor}.{n}.") and c["actor"] == actor
@@ -217,6 +240,8 @@ def indexes(state, replays=None):
                        f"配置 {info.get('configured', '无')} · 回显 {info.get('actual') or '无'}")
                 if item.get("failure"):
                     msg += " · " + item["failure"]
+                if info.get("effort"):
+                    msg += " · 请求思考档 " + info["effort"]
                 for p in item.get("reread", []):
                     msg += f" · 完整附件前次送达 {p['earlier']}，本次单独复核 {p['audit']}"
                 if item.get("rejected") is not None:

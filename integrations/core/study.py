@@ -1,10 +1,11 @@
-"""Owner-side local broker for Codex and Antigravity. No network or credential access."""
+"""Owner-side local broker. No network or credential access."""
 from __future__ import annotations
 
 from contextlib import contextmanager
 import json
 from pathlib import Path
 import re
+import secrets
 import time
 from tempfile import TemporaryDirectory
 
@@ -12,9 +13,10 @@ from . import experiment
 from .harness import (atomic_write, digest, inside, now, privacy_scan, read_json,
                       require, safe_name, write_json)
 from .study_assets import BINARY, asset, chunk, make_brief, nonempty, query, snapshot
+from .participants import LEGACY, peer_packet, roster
 
-PARTIES = ("codex", "antigravity")
-IDENTITY = re.compile(r"(?i)(?<![a-z])(?:codex|antigravity|chatgpt|gemini|claude|gpt)(?:[-_.][a-z0-9]+)*(?![a-z])")
+PARTIES = LEGACY  # original offline fixtures and pre-selection studies
+IDENTITY = re.compile(r"(?i)(?<![a-z])(?:codex|antigravity|chatgpt|gemini|claude|gpt|kimi(?:[ -]code)?|moonshot|k3[.-]\d+[- ]?pro)(?:[-_.][a-z0-9]+)*(?![a-z])")
 SCHEMA = "independent-research-v1"
 
 
@@ -64,10 +66,11 @@ def transaction(folder):
 
 
 def create(folder, host, spec, source, *, automatic=None):
-    require(host in PARTIES and not folder.exists(), "场次编号已用")
+    routes = roster(spec, host)
+    require(not folder.exists(), "场次编号已用")
     require(spec.get("mode") in {"explore", "verify", "limited"}, "需要主持者指定研究问题类型")
     require(set(spec) <= {"question", "facts", "work", "scope", "mode", "decision", "reason",
-                          "inputs", "library", "authorization", "simulation"}, "存在未识别字段，请审查投递范围")
+                          "inputs", "library", "authorization", "simulation", "participants"}, "存在未识别字段，请审查投递范围")
     nonempty(spec, "authorization")
     require(isinstance(spec.get("simulation"), bool), "显式标注模拟或实际工作")
     brief = make_brief(spec)
@@ -80,7 +83,12 @@ def create(folder, host, spec, source, *, automatic=None):
         state = dict(schema=SCHEMA, created=now(), host=host, question=spec["question"],
                      catalog=catalog, brief_sha256=digest(brief.encode()), **private,
                      lanes={name: dict(actions=[], versions=[], reads={}, runs={}, needs=[], sealed=False)
-                            for name in PARTIES}, rounds=[], phase="independent")
+                            for name in routes}, rounds=[], phase="independent")
+        if "participants" in spec:
+            state["participants"] = routes
+            if automatic is None:
+                state["order"] = list(routes)
+                secrets.SystemRandom().shuffle(state["order"])
         if automatic is not None:
             state["automatic"] = automatic
             atomic_write(stage / ".writer", b"0", exclusive=True)
@@ -99,7 +107,7 @@ def progress_summary(state):
     result = status(state)
     calls = state.get("automatic", {}).get("calls", {})
     attempts = [step for job in calls.values() for step in job["attempts"]]
-    result.update(completed=sum("reply" in job for job in calls.values()),
+    result.update(participants=list(state["lanes"]), completed=sum("reply" in job for job in calls.values()),
                   interruptions=sum(step["status"] in {"failed", "interrupted"} for step in attempts),
                   pending=[name for name, job in calls.items() if job["attempts"][-1]["status"] == "pending"],
                   verified_frames=sum(len(m["frames"]) for m in attempts if m.get("verified")),
@@ -301,11 +309,7 @@ def cross_review(state, req):
     number = len(state["rounds"]) + 1
     state["rounds"].append(dict(focus=req["focus"], shared=focus, replies={}))
     for actor, lane in lanes.items():
-        peer = next(k for k in PARTIES if k != actor)
-        if number == 1:
-            body = lanes[peer]["versions"][-1]["anonymous"]
-        else:
-            body = state["rounds"][-2]["replies"][peer]["anonymous"]
+        body = peer_packet(state, actor, number)
         lane.setdefault("inbox", {})["peer:" + str(number)] = body
     state["phase"] = "review"
 
@@ -325,7 +329,7 @@ def respond(state, lane, actor, req):
         require("result" in run and complete(lane, "run:" + name), "尚未获得补验结果")
         parts.extend([run.get("design", "补充实验"), run["code"], run["result"]])
     current["replies"][actor] = dict(original=req, anonymous=anonymous("\n\n".join(parts)))
-    if len(current["replies"]) == len(PARTIES):
+    if current["replies"].keys() == state["lanes"].keys():
         state["phase"] = "responded"
 
 
@@ -407,12 +411,14 @@ def control(state, req):
 
 def handle(folder, actor, req, *, owner=False, managed=False):
     """Fixed actor, never taken from a participant request. Only a trusted process owns folder."""
-    require(actor in PARTIES and isinstance(req, dict), "请求格式不符")
+    require(isinstance(req, dict), "请求格式不符")
     op = req.get("op")
-    if op == "status":
-        return status(load(folder))
-    if op == "preview":
+    if op in {"status", "preview", "needs", "inspect", "archive"}:
         state = load(folder)
+        require(actor in state["lanes"], "该路未参与本场")
+    if op == "status":
+        return status(state)
+    if op == "preview":
         require(owner and actor == state["host"] and state["phase"] in {"sealed", "responded"},
                 "需收齐本轮全部提交后主持方才能审查")
         return {name: (lane["versions"][-1]["anonymous"] if not state["rounds"]
@@ -420,7 +426,7 @@ def handle(folder, actor, req, *, owner=False, managed=False):
                 for name, lane in state["lanes"].items()}
     if op == "needs":
         require(owner, "仅保管端能查看本路缺件")
-        return load(folder)["lanes"][actor]["needs"]
+        return state["lanes"][actor]["needs"]
     if op == "inspect":
         require(owner, "仅限本地保管端")
         return verify(folder)
@@ -431,6 +437,7 @@ def handle(folder, actor, req, *, owner=False, managed=False):
     require(owner or op in {"prompt", "history", "search", "read", "sql", "need", "submit", "reply"},
             "该操作不能由研究会话发起")
     with transaction(folder) as state:
+        require(actor in state["lanes"], "该路未参与本场")
         if "automatic" in state and not managed:
             require(owner and op in {"supply", "stop"}, "自动场次只允许专用协调器推进")
         require(state["phase"] not in {"finished", "incomplete"}, "该场次已结束，请使用新编号")
@@ -471,12 +478,14 @@ def verify(folder):
 
 def register(sub):
     p = sub.add_parser("research", help="本地独立研究、工具请求、匿名互审与归档")
-    p.add_argument("--root", type=Path, required=True)
-    p.add_argument("--id", required=True)
+    p.add_argument("--root", type=Path)
+    p.add_argument("--id")
     kind = p.add_mutually_exclusive_group(required=True)
+    kind.add_argument("--list", action="store_true", help="只列本机可选客户端和模型，不发起请求")
     kind.add_argument("--init", type=Path, help="主持者批准的本地任务 JSON")
     kind.add_argument("--auto", type=Path, help="R23 本轮授权的自动研究任务 JSON，可原命令续跑")
-    p.add_argument("--live", action="store_true", help="明确授权本轮双端真实调用和匿名互审")
+    p.add_argument("--live", action="store_true", help="明确授权本场所选各路真实调用和匿名互审")
+    p.add_argument("--lane", help="同一客户端的额外研究路标识，默认沿用客户端名")
     p.add_argument("--agy", help="官方 agy 程序的绝对路径")
     p.add_argument("--web", action="store_true", help="允许本场使用原生公开检索")
     p.add_argument("--rounds", type=int, default=2)
@@ -493,8 +502,17 @@ def register(sub):
 
 def cli(args, actor):
     import sys
+    if getattr(args, "list", False):
+        from .participants import choices
+        return choices()
+    require(args.root and args.id, "请提供场次目录和编号")
     root = args.root.resolve(strict=True)
     folder = inside(root, safe_name(args.id))
+    if getattr(args, "lane", None):
+        spec = read_json(args.auto or args.init) if args.auto or args.init else load(folder)
+        name = args.lane
+        require(roster(spec, name)[name]["client"] == actor, "研究路与客户端不符")
+        actor = name
     require(bool(args.publish_to) == bool(args.packages), "发布时须成对指定讨论目录与原件包目录")
     if args.progress:
         return progress_summary(load(folder))
@@ -506,7 +524,11 @@ def cli(args, actor):
         from .study_archive import file_in_project
         return file_in_project(folder, args.publish_to, args.packages)
     if args.init:
-        return create(folder, actor, read_json(args.init), args.init.resolve().parent)
+        spec = read_json(args.init)
+        if "participants" not in spec:
+            from .participants import choices
+            return choices()
+        return create(folder, actor, spec, args.init.resolve().parent)
     if args.verify_zip:
         from .study_archive import verify_zip
         return verify_zip(inside(root, safe_name(args.id) + ".zip"))

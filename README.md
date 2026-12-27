@@ -38,7 +38,7 @@
 
 | 组件 | 一句话 | 规则 | 命令与恢复 |
 |---|---|---|---|
-| 独立科研讨论与限定小任务 | 分别成案、交叉质疑、核验证据，按需接入外部模型 | [接续与复核](research-execution/references/协作与接续.md#独立研究与交叉质疑) | [Antigravity 接入](integrations/antigravity/README.md) · [Codex 接入](integrations/codex/README.md) |
+| 独立科研讨论与限定小任务 | 分别成案、交叉质疑、核验证据，按需接入外部模型 | [接续与复核](research-execution/references/协作与接续.md#独立研究与交叉质疑) | [可选客户端与自动研究](integrations/独立研究.md#选择参与者) |
 | 跨 Harness 执行 | 主持会话把指定模块派给另一 Harness 执行，返回后审核 | [跨Harness任务执行](research-execution/references/跨Harness任务执行.md) | [Claude Code 桥接](integrations/claude-code/README.md) |
 | GitHub 过程记录 | 用一个总览 Issue 与模块 PR 展示推进，任务状态仍只在 Markdown | [GitHub模块记录](research-execution/references/GitHub模块记录.md) | [GitHub 记录组件](integrations/github/README.md) |
 

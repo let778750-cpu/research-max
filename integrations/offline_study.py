@@ -50,7 +50,7 @@ def fixture(source, variant=0, rules=None):
                scope="限合成原件和本场只读数据。允许本地 SQL，离线运行。",
                work="核对指标定义，设计可复算的比较。可修订问题。", decision="experiment",
                reason="未验证共同筛选是否改变部署判断", authorization="合成本地回归",
-               mode="explore", inputs=inputs, simulation=True)
+               mode="explore", inputs=inputs, simulation=True, participants=list(PARTIES))
     write_json(source / "task.json", job)
     return job, expected
 

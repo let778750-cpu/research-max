@@ -14,6 +14,8 @@
 
 ## 独立意见、任务交接和图件选择
 
+- **本场参与者**　研究者希望在主用窗口按问题和可用额度自由组合客户端。型号、档位与参与路数随当轮对话变化。固定搭档会使未选账户的配额阻断任务，三路场次只转发一位同伴会漏掉其他作者的依据。同模型开新会话仍需单独判断独立性。Kimi Code 的[订阅模型](https://www.kimi.com/en/help/kimi-code/models)与[命令行接口](https://www.kimi.com/code/docs/en/kimi-code-cli/reference/kimi-command.html)用于识别可选型号与投递方式，实际能力依本机配置和回执核对。
+
 - **研究深度与互审**　按研究者的工作约定，主持模型依据议题和证据缺口拟题，完整方法库与获准原始材料共同开放。先独立取证，关键问题各自验证，再交换完整匿名报告。反例包括放宽篇幅后仍只复述主持者梗概、两方照抄同一筛选表、通过命令或错误提前透露方法。限定审表仍遵守原范围。D8、执行权限和独立复核边界继续适用。下列来源支持分项做法，不能替代本地效果核验。
 
 - **选择吸收**　对照 [CCFA-Skills 的固定版本](https://github.com/mikubaka88/CCFA-Skills/tree/d5b507e7c1521c5da477df094fc5e57a6c7a37bb)。选题借鉴 [literature-grounded-evolution](https://github.com/mikubaka88/CCFA-Skills/blob/d5b507e7c1521c5da477df094fc5e57a6c7a37bb/ccf-idea-optimizer/references/literature-grounded-evolution.md) 的近邻反查，把替换后的主张拉回原文重验。实验采用 [evidence-design](https://github.com/mikubaka88/CCFA-Skills/blob/d5b507e7c1521c5da477df094fc5e57a6c7a37bb/ccf-experiment-designer/references/evidence-design.md) 的问题导向，问缺这项检查会失去哪句主张。审稿参考 [plain-expert-review](https://github.com/mikubaka88/CCFA-Skills/blob/d5b507e7c1521c5da477df094fc5e57a6c7a37bb/ccf-paper-reviewer/references/plain-expert-review.md)，用正文反查重批评，改稿比对问题有没有解决。已有 D8、原文阅读、图源和验收入口继续复用。计算机会议经验不能决定别的领域如何论证，不移植整套技能、统一打分或强制重画。

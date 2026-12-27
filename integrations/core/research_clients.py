@@ -7,6 +7,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import re
 import time
+import tomllib
 
 from . import experiment
 from .harness import digest, privacy_scan, require
@@ -198,34 +199,61 @@ def agy_result(events, model):
 
 class Clients:
     """Each request starts fresh. Multipart AGY exchanges alone share one conversation."""
-    def __init__(self, agy=None):
-        from antigravity import bridge as ag
+    def __init__(self, agy, routes, *, legacy=False):
+        self.routes = routes
+        self.agy = agy
+        self.legacy = legacy
+        self.models, self.efforts, self.kimi = {}, {}, {}
+
+    def _codex(self):
         from codex import bridge as cd
-        self.ag, self.cd = ag, cd
-        self.exe = ag.cli_path(agy)
+        self.cd = cd
         self.codex = cd.find_codex_exe()
         require(self.codex, "未找到独立 Codex 客户端")
-        self.models = {"codex": cd._default_model_from_config(cd.DEFAULT_HOME),
-                       "antigravity": ag.DEFAULT_MODEL}
-
-    def preflight(self):
-        cd, ag = self.cd, self.ag
         experiment.check_work(cd.DEFAULT_WORKSPACE_ROOT)
         with TemporaryDirectory(dir=cd.DEFAULT_WORKSPACE_ROOT, prefix="research-") as t:
             d = cd.doctor(tmp_root=Path(t) / "tmp", profile_root=Path(t) / "profile")
             require(d["ok"] and not d["warnings"], "Codex 登录、版本或隔离配置待核")
             account = json.loads((cd.DEFAULT_HOME / "auth.json").read_bytes()).get("auth_mode")
             require(account == "chatgpt", "仅支持已登录的 ChatGPT 账户，未调用 API 计费")
-        with ag.clean_session(self.exe.parent) as (cwd, env):
-            q = ag.doctor(self.exe, cwd, env, self.models["antigravity"], scoped=True)
-            require(q["addons"] == "none" and q["quota_available"], "有外部扩展或可用额度不足")
-        return dict(models=self.models, codex=d["version"], antigravity=q["version"],
-                    extra_credits=False, shell=False)
+        return d["version"]
+
+    def preflight(self):
+        versions = {}
+        for actor, options in self.routes.items():
+            client = options["client"]
+            if client == "codex":
+                if client not in versions:
+                    versions[client] = self._codex()
+                    home = self.cd.DEFAULT_HOME
+                    config = tomllib.loads((home / "config.toml").read_text(encoding="utf-8-sig"))
+                self.models[actor] = options.get("model") or self.cd._default_model_from_config(home)
+                self.efforts[actor] = ("high" if self.legacy else
+                                       options.get("effort") or config.get("model_reasoning_effort"))
+            elif client == "kimi-code":
+                from .kimi_client import Kimi
+                k = self.kimi[actor] = Kimi(options)
+                versions[client] = k.preflight()
+                self.models[actor], self.efforts[actor] = k.model, k.effort
+            else:
+                require(client == "antigravity", "未知客户端")
+                from antigravity import bridge as ag
+                self.ag, self.exe = ag, ag.cli_path(self.agy)
+                model = self.models[actor] = options.get("model") or ag.DEFAULT_MODEL
+                with ag.clean_session(self.exe.parent) as (cwd, env):
+                    q = ag.doctor(self.exe, cwd, env, model, scoped=True)
+                require(q["addons"] == "none" and q["quota_available"], "有外部扩展或可用额度不足")
+                versions[client] = q["version"]
+        return dict(models=self.models, efforts=self.efforts, **versions, extra_credits=False, shell=False)
 
     def __call__(self, actor, messages, *, web, timeout, progress=None):
         model = self.models[actor]
-        cd, ag = self.cd, self.ag
-        if actor == "codex":
+        client = self.routes[actor]["client"]
+        effort = self.efforts.get(actor)
+        if client == "kimi-code":
+            outputs, meta = self.kimi[actor].run(messages, web, timeout)
+        elif client == "codex":
+            cd = self.cd
             experiment.check_work(cd.DEFAULT_WORKSPACE_ROOT)
             with TemporaryDirectory(dir=cd.DEFAULT_WORKSPACE_ROOT, prefix="research-") as t:
                 work = Path(t)
@@ -238,12 +266,14 @@ class Clients:
                        "--disable", "plugins", "--disable", "image_generation", "--disable", "view_image",
                        "-s", "read-only", "-c",
                        'web_search="' + ("live" if web else "disabled") + '"',
-                       "-c", 'model_reasoning_effort="high"', "-m", model, "-C", str(cwd), "-"]
+                       *(["-c", "model_reasoning_effort=" + json.dumps(effort)] if effort else []),
+                       "-m", model, "-C", str(cwd), "-"]
                 events, _ = experiment.run_cli(cmd, cwd, env, "\n".join(messages), timeout,
                                                observe=observe_stream(progress))
                 outputs, meta = codex_result([e for _, e in events], model, web=web)
         else:
-            require(actor == "antigravity", "未知客户端")
+            require(client == "antigravity", "未知客户端")
+            ag = self.ag
             with ag.clean_session(self.exe.parent) as (cwd, env):
                 flags = dict(toolPermission="strict", useG1Credits=False, allowNonWorkspaceAccess=False,
                              enableTerminalSandbox=True)
@@ -257,5 +287,5 @@ class Clients:
                 outputs, meta = agy_result([e for _, e in events], model)
         require(web or not (meta["events"].get("web_search") or meta["events"].get("tool")),
                 "未授权使用工具的阶段出现工具事件")
-        meta.update(web_requested=web, transport="native_cli")
+        meta.update(web_requested=web, transport="native_cli", client=client, effort=effort)
         return outputs, meta

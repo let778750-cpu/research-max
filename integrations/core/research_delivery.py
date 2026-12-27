@@ -57,8 +57,8 @@ def pack(prompt, actor, cap, web=False):
              if per_turn else "顶层另加 receipts 字符串数组，按顺序列出每一段的完整收件码。")
     sent[-1] += ("\n材料发送结束。按原任务以中文输出一个合法 JSON 对象，禁止代码围栏。" + proof +
                  "不要在正文重复。如本次实际缺段或发现平台截断，仅输出 {\"incomplete\":true}。")
-    if actor == "codex":
-        if web and "research" in prompt and "searches" in prompt:
+    if actor != "antigravity":
+        if actor == "codex" and web and "research" in prompt and "searches" in prompt:
             sent[-1] += ("\n本次投递采用分批回执。每次答复至多做六次公开网页动作，可连续分批查证。"
                          "使用关键词搜索、按完整公开网址打开或页内查找，每次只请求一项。"
                          "不点编号链接，不截图，不做文献专用搜索、图搜或独立脚本操作。"

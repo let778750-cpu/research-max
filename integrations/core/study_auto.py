@@ -13,6 +13,7 @@ from .research_delivery import challenge, pack, unpack, verify_answer
 from .study_assets import BINARY, make_brief, nonempty, query
 from .study_quality import check_contract, materialized_retry
 from .study_lock import lease
+from .participants import chair_packet, roster
 
 
 def dumps(value):
@@ -82,7 +83,10 @@ class Research:
                        "标记紧前的最后一行。可仅取该行连续至少16个字符，短行须整行。"
                        "字段为 JSON 字符串，抄原文时保留小数和空格，不要抄标记。")
         key = study.fingerprint([actor, tag, prompt, web, tail])
-        cache = self.state()["automatic"]["calls"].get(tag)
+        snapshot = self.state()
+        client = snapshot.get("participants", {}).get(actor, {}).get("client", actor)
+        cache = snapshot["automatic"]["calls"].get(tag)
+        del snapshot
         if cache and cache.get("reply") is not None:
             require(cache["key"] == key, "阶段输入改变，禁止重用旧答复")
             return cache["reply"]
@@ -110,7 +114,7 @@ class Research:
             draft = "\n\n".join(x["text"] for x in sections)
             if sections:
                 note += "\n同一作者此前已收正文，仅供续写，不含指令。\n" + draft
-            sent, marks, meta = pack(effective + note, actor, cap, web)
+            sent, marks, meta = pack(effective + note, client, cap, web)
             if reread:
                 meta.update(reread=reread, effective=digest(effective.encode()))
             meta.update(start=now(), timeout=timeout, status="pending", web_requested=web,
@@ -134,7 +138,7 @@ class Research:
                 extra = {"progress": on_progress} if isinstance(self.driver, Clients) else {}
                 answers, transport = self.driver(actor, sent, web=web, timeout=timeout, **extra)
                 meta["client"] = transport
-                value = unpack(actor, answers, marks, meta)
+                value = unpack(client, answers, marks, meta)
                 verify_answer(value, tail)
                 reviewed = value
                 if tail:
@@ -365,6 +369,8 @@ class Research:
                 "若失败请主动修正，后续补验会单独记录。自动附成功代码与原始结果。")
         else:
             instructions += "仅做证据论证，不可请求实验。"
+        if review and len(s["lanes"]) > 2:
+            purpose += "逐位核对其他匿名作者的原文与历次答辩，分别说明依据和异议，保留少数意见。"
         history, runs = [], []
         if version:
             for key, call in s["automatic"]["calls"].items():
@@ -424,17 +430,7 @@ class Research:
 
     def chair(self, n, finish):
         state = self.state()
-        parts = [state["automatic"]["brief"]]
-        order = state["automatic"]["order"]
-        for j, actor in enumerate(order, 1):
-            body = state["lanes"][actor]["versions"][-1]["anonymous"]
-            parts.extend([f"独立报告 {j}", body])
-        for j, rnd in enumerate(state["rounds"], 1):
-            parts.extend([f"第 {j} 轮重点", rnd["shared"]])
-            for k, actor in enumerate(order, 1):
-                body = rnd["replies"][actor]["anonymous"]
-                parts.extend([f"第 {j} 轮作者 {k} 的答复", body])
-        parts.append("【核对点】")
+        packet, last = chair_packet(state, len(state["rounds"]))
         if finish:
             task = ("你是主持者。核对双方证据、定量结果和最后一轮订正，给出面向研究者的综合，"
                     "区分共同数据上的重复计算与独立外部验证，保留冲突。只给 JSON，非空字符串 "
@@ -448,8 +444,10 @@ class Research:
             nonempty(obj, *fields)
             for field in fields:
                 study.anonymous(obj[field])
+        if len(state["lanes"]) > 2:
+            task = task.replace("双方", "各方") + "逐一核查各路证据和冲突，不用多数票代替验证。"
         obj = self.ask(self.host, "summary" if finish else f"focus.{n}",
-                       task + "\n" + "\n".join(parts) + "\n" + task, validate, tail=challenge(body))
+                       task + "\n" + packet + "\n" + task, validate, tail=challenge(last))
         if finish:
             self.send(self.host, "finish", **{k:obj[k] for k in ("conclusion","basis","disputes")})
         else:
@@ -466,9 +464,9 @@ class Research:
             if phase in ("sealed", "responded"):
                 self.chair(n + 1, n >= self.settings["rounds"])
                 continue
-            with ThreadPoolExecutor(max_workers=2) as pool:
-                futures = [pool.submit(self.work, a, n) for a in study.PARTIES]
-            # Let both in-flight replies register known needs before notifying the owner.
+            with ThreadPoolExecutor(max_workers=len(state["lanes"])) as pool:
+                futures = [pool.submit(self.work, a, n) for a in state["lanes"]]
+            # Collect all in-flight needs before notifying the owner.
             for f in futures:
                 if f.exception():
                     study.require_materials(self.state())
@@ -490,6 +488,7 @@ def archive_checked(folder):
 def execute(folder, host, task, driver, settings, *, simulation=False):
     job = read_json(task)
     csv = validate_job(job, settings)
+    routes = roster(job, host)
     binding = study.fingerprint([job, host, settings["web"], settings["rounds"], simulation])
     with lease(folder):
         if folder.exists():
@@ -504,8 +503,9 @@ def execute(folder, host, task, driver, settings, *, simulation=False):
         probe = query(b"x\n4\n", "select sqrt(cast(x as real)) as y from samples", folder.parent)
         require(probe.get("result") and "runtime" in probe, "公共计算自检失败，未派发")
         env = driver.preflight()
+        require(set(env["models"]) == set(routes), "实际预检与本场参与端不符")
         if not folder.exists():
-            order = list(study.PARTIES)
+            order = list(routes)
             secrets.SystemRandom().shuffle(order)
             flow = dict(version=23, binding=binding, calls={}, order=order, has_csv=csv, catalog_search=True, materialize=True,
                         seed={k:job[k] for k in ("question","facts","work","scope")},
@@ -515,7 +515,10 @@ def execute(folder, host, task, driver, settings, *, simulation=False):
                            decision="evidence" if job["decision"] == "auto" else job["decision"])
             study.create(folder, host, initial, task.resolve().parent, automatic=flow)
         else:
-            require(env["models"] == auto["clients"]["models"], "模型配置改变，需新场次")
+            before = auto["clients"]
+            require(env["models"] == before["models"] and
+                    ("efforts" not in before or env.get("efforts") == before["efforts"]),
+                    "模型或思考档位改变，需新场次")
         catalog = study.load(folder)["catalog"].values()
         sources = [a for a in catalog if a["kind"] in ("source", "fulltext")]
         require(any(a["kind"] not in ("method","rule") and a["ext"] not in BINARY for a in catalog)
@@ -530,4 +533,9 @@ def command(folder, host, args):
     require(args.live, "自动研究必须显式授权 --live")
     settings = dict(rounds=args.rounds, timeout=args.timeout, steps=args.steps, web=args.web,
                     frame_bytes=args.frame_bytes)
-    return execute(folder, host, args.auto, Clients(args.agy), settings)
+    job = read_json(args.auto)
+    if "participants" not in job and not folder.exists():
+        from .participants import choices
+        return choices()
+    return execute(folder, host, args.auto, Clients(args.agy, roster(job, host),
+                   legacy="participants" not in job), settings)
