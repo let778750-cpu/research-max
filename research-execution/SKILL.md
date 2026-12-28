@@ -1,6 +1,7 @@
 ---
 name: research-execution
-description: 接续研究、组织跨模型讨论与交接、设计验证、做实验、分析数据或复现。只查既有结论时直接定位原始依据。
+description: 接续研究、组织跨模型讨论与交接、设计验证、做实验、分析数据或复现。只查既有结论时直接定位原始依据。 Also for experimental design, protocol freezing, data admission, reproducible execution, cross-harness delegation, and multi-model isolated review; skip simple lookups.
+license: MIT
 ---
 
 # 研究设计、执行与接续

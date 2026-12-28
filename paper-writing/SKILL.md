@@ -1,6 +1,7 @@
 ---
 name: paper-writing
-description: 撰写、修订或核验论文、学位论文、开题正文，选刊与投稿修回。答辩演示用 report-writing。
+description: 撰写、修订或核验论文、学位论文、开题正文，选刊与投稿修回。答辩演示用 report-writing。 Also for academic paper writing, revision, rebuttal, de-AI-tone review, and thesis proposals; use report-writing for slides or oral defense.
+license: "MIT (scripts/ai_tone_detect.py and scripts/ai_tone_report.py under CC BY-NC 4.0; see NOTICE)"
 ---
 
 # 论文与学位材料

@@ -1,6 +1,7 @@
 ---
 name: report-writing
-description: 制作或修订非论文报告、正式工作记录、评审材料、答辩演示或讲稿。普通对话和任务状态更新不触发。
+description: 制作或修订非论文报告、正式工作记录、评审材料、答辩演示或讲稿。普通对话和任务状态更新不触发。 Also for progress reports, work logs, review materials, defense slides and speaker notes; use paper-writing for journal manuscripts.
+license: MIT
 ---
 
 # 研究报告与交流材料

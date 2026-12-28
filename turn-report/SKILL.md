@@ -1,6 +1,7 @@
 ---
 name: turn-report
-description: 交付正式研究结论、重要变更、复杂交接或失败复盘。进度查询与开放讨论直接答复。
+description: 交付正式研究结论、重要变更、复杂交接或失败复盘。进度查询与开放讨论直接答复。 Also for evidence-anchored final reports, handoffs, decision summaries, and failure postmortems; skip casual status updates.
+license: MIT
 ---
 
 # 正式结论与交付说明

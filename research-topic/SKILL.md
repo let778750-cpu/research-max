@@ -1,6 +1,7 @@
 ---
 name: research-topic
-description: 提出或评估新的科研主张、重构问题、查新、精读与证据综合。已有事实简答和纯编辑不触发。
+description: 提出或评估新的科研主张、重构问题、查新、精读与证据综合。已有事实简答和纯编辑不触发。 Also for scoping research questions, novelty checks, counter-evidence search, paper deep reading, and citation verification; skip trivial fact lookups or pure copyediting.
+license: MIT
 ---
 
 # 选题、探索与文献核验

@@ -1,6 +1,7 @@
 ---
 name: figure-craft
-description: 制作或核查科研数据图、专用图、示意图与架构图。单纯讨论结果或解释概念无需制图。
+description: 制作或核查科研数据图、专用图、示意图与架构图。单纯讨论结果或解释概念无需制图。 Also for publication figures, matplotlib journal styles, error and distribution plots, multi-panel layouts, diagrams, and figure lint; skip pure discussion.
+license: MIT
 ---
 
 # 科研图件

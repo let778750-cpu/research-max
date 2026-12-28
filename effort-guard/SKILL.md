@@ -1,6 +1,7 @@
 ---
 name: effort-guard
-description: 有实际资源取舍、需保护早期探索、局部验证持续扩张却难改判断或同类失败反复发生时使用。日常修改免填成本表。
+description: 有实际资源取舍、需保护早期探索、局部验证持续扩张却难改判断或同类失败反复发生时使用。日常修改免填成本表。 Also for resource trade-offs, repeated-failure diagnosis, stop-loss decisions, and protecting early exploration; routine edits need no forms.
+license: MIT
 ---
 
 # 投入与止损
