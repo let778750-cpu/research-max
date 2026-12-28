@@ -1,6 +1,6 @@
 {
   "figure": "paired",
-  "created_utc": "2026-12-28T08:35:56+00:00",
+  "created_utc": "2026-12-28T08:38:00+00:00",
   "profile": "nature",
   "figsize_mm": [
     89.0,
@@ -10,12 +10,12 @@
     {
       "path": "paired.pdf",
       "bytes": 35690,
-      "sha256": "cf83a240e05258e34e8182036f54e5fa38f50886843588c53872c33a7f2fe228"
+      "sha256": "a6f0d1a43ea2f96239b5a24ac6b25020a0098307e022a31b731b6786806c5c4f"
     },
     {
       "path": "paired.svg",
-      "bytes": 20279,
-      "sha256": "df6f46c11e1316a607ee33206590abecee9c541263460b74295b3fdead24beb7"
+      "bytes": 19843,
+      "sha256": "00902d2cf34c963d006b08811735edb3b2f334c97204f50e7ace5882d87d8efe"
     },
     {
       "path": "paired.preview.png",

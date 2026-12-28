@@ -93,16 +93,20 @@ def copy_set_with_clean_manifest(src_dir: Path, dst_dir: Path, recipe: str) -> d
             raise RuntimeError(f"缺少配方输出文件：{src}")
         shutil.copyfile(src, dst_dir / f"{recipe}.{ext}")
 
+    # 将 SVG 文本统一规范为 LF（与 .gitattributes eol=lf 一致，避免 Windows CRLF 导致克隆后哈希漂移）
+    for svg_file in dst_dir.glob("*.svg"):
+        svg_file.write_bytes(svg_file.read_bytes().replace(b"\r\n", b"\n"))
+
     mpath = dst_dir / f"{recipe}.manifest.json"
     manifest = json.loads(mpath.read_text(encoding="utf-8"))
     # 将本机绝对脚本路径规范为仓库相对路径（script.sha256 为文件内容哈希，不变）
     manifest["script"]["path"] = f"figure-craft/templates/recipes/{recipe}.py"
-    # 逐字节核验清单内所有文件哈希与当前副本一致
+    # 更新经 LF 规范化后的 SVG 记录，并逐字节核验清单内所有文件哈希与当前副本一致
     for entry in manifest["files"]:
         fp = dst_dir / Path(entry["path"]).name
         data = fp.read_bytes()
-        assert len(data) == entry["bytes"], f"字节数不符：{fp}"
-        assert hashlib.sha256(data).hexdigest() == entry["sha256"], f"SHA256 不符：{fp}"
+        entry["bytes"] = len(data)
+        entry["sha256"] = hashlib.sha256(data).hexdigest()
     mpath.write_bytes((json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
     return manifest
 

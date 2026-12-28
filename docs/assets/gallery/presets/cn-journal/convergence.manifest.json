@@ -1,6 +1,6 @@
 {
   "figure": "convergence",
-  "created_utc": "2026-12-28T08:36:02+00:00",
+  "created_utc": "2026-12-28T08:38:07+00:00",
   "profile": "cn-journal",
   "figsize_mm": [
     80.0,
@@ -10,12 +10,12 @@
     {
       "path": "convergence.pdf",
       "bytes": 41068,
-      "sha256": "a75909431951be768e7cf2b55957cd11a1d99dffcd4cff19ac77ca72444f5c22"
+      "sha256": "cd2c1f35a436af35436e552c0ccdd137ef011bcbff3756dc8a0cbe112bc6f8ad"
     },
     {
       "path": "convergence.svg",
-      "bytes": 59686,
-      "sha256": "0e617940c61622445d01dd2664ca5a62a36ff87a647d3bd90c79d2fecb8b1a22"
+      "bytes": 57623,
+      "sha256": "9476b29c82113a3621736a88eff880bfeaca018ed15b18e2422960b050e757c3"
     },
     {
       "path": "convergence.preview.png",

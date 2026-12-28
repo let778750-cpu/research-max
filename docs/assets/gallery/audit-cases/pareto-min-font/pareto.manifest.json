@@ -1,6 +1,6 @@
 {
   "figure": "pareto",
-  "created_utc": "2026-12-28T08:36:05+00:00",
+  "created_utc": "2026-12-28T08:38:10+00:00",
   "profile": "nature",
   "figsize_mm": [
     89.0,
@@ -10,12 +10,12 @@
     {
       "path": "pareto.pdf",
       "bytes": 61401,
-      "sha256": "5056a047513806fe1ad8ccba4e117982d295044ac133321030cd6b5e3339ff90"
+      "sha256": "f8419411ca2430f59224ae64419f7870ee38aabd6d7a4882c97a7d26b9e91587"
     },
     {
       "path": "pareto.svg",
-      "bytes": 30562,
-      "sha256": "f72e79af261f69163a2c049b7285ea01777f05228e888de8d2a040baa619badb"
+      "bytes": 29985,
+      "sha256": "cc2e7c61cd7c81349d410476f24d2332a25578d73e72927544fbceeba39b5228"
     },
     {
       "path": "pareto.preview.png",

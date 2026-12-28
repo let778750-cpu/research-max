@@ -1,6 +1,6 @@
 {
   "figure": "response_band",
-  "created_utc": "2026-12-28T08:35:48+00:00",
+  "created_utc": "2026-12-28T08:37:52+00:00",
   "profile": "nature",
   "figsize_mm": [
     89.0,
@@ -10,12 +10,12 @@
     {
       "path": "response_band.pdf",
       "bytes": 29985,
-      "sha256": "9954507feab21c3055f988eed0ccf6486d66bf7bc6ccae948ee4f6ba915d954f"
+      "sha256": "12a3badb5bdca11a9e0f6a91f932602ef14a2123da9ed70cdd663eee7dea5365"
     },
     {
       "path": "response_band.svg",
-      "bytes": 21273,
-      "sha256": "a8f80497760fad17232dd7519653c6e8bc09476f6769e341b67dde5005bcb3d9"
+      "bytes": 20576,
+      "sha256": "d66931f6df667ae02147e43fddcdcf1151801942252eac087bed7a5f74124e7d"
     },
     {
       "path": "response_band.preview.png",

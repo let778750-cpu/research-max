@@ -1,6 +1,6 @@
 {
   "figure": "gantt",
-  "created_utc": "2026-12-28T08:35:54+00:00",
+  "created_utc": "2026-12-28T08:37:58+00:00",
   "profile": "nature",
   "figsize_mm": [
     89.0,
@@ -10,12 +10,12 @@
     {
       "path": "gantt.pdf",
       "bytes": 31993,
-      "sha256": "9e39512ae721a7aafc7867d9b41e6b2df603ea7f2995f99adcb00d38df65a0c9"
+      "sha256": "5f22fe4c7827e1a5aaf03ed389d6f8c22c2f1af4b2b7c88ec593bb627b2a825e"
     },
     {
       "path": "gantt.svg",
-      "bytes": 13583,
-      "sha256": "3baa82acc9a2dbb06113590238daf77512709ad32ba642ad922552f3f07e615c"
+      "bytes": 13102,
+      "sha256": "7dca18219f754c86d21cfa829575ec969798eeefd882eef4e621af2b8892a303"
     },
     {
       "path": "gantt.preview.png",

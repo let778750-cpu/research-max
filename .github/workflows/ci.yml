@@ -1,0 +1,101 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality-and-spec:
+    name: Docs, links, license & Agent Skills spec
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run repository docs, privacy, link and hash checks
+        run: python -B scripts/check_docs.py
+
+      - name: Install official skills-ref validator
+        run: python -m pip install --disable-pip-version-check skills-ref==0.1.1
+
+      - name: Validate all 7 skills with skills-ref
+        run: |
+          set -euo pipefail
+          for s in research-topic research-execution paper-writing figure-craft report-writing turn-report effort-guard; do
+            echo "=== skills-ref validate $s ==="
+            skills-ref validate "./$s"
+          done
+
+      - name: Check git diff whitespace hygiene
+        run: git diff --check
+
+  offline-tests-windows:
+    name: Offline unit tests (Windows, 9 suites + base-template)
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: "1"
+      PYTHONIOENCODING: "utf-8"
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install offline test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install matplotlib numpy pymupdf pillow jieba
+
+      - name: Run all offline test suites in isolated processes
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $suites = @(
+            @{ name = "research-execution";        cwd = "research-execution/scripts";      args = @("-B", "-m", "unittest", "discover", "-s", ".", "-p", "test_*.py") },
+            @{ name = "figure-craft";              cwd = "figure-craft/scripts";            args = @("-B", "-m", "unittest", "discover", "-s", ".", "-p", "test_*.py") },
+            @{ name = "paper-writing";             cwd = "paper-writing/scripts";           args = @("-B", "-m", "unittest", "discover", "-s", ".", "-p", "test_*.py") },
+            @{ name = "turn-report";               cwd = "turn-report/scripts";             args = @("-B", "-m", "unittest", "discover", "-s", ".", "-p", "test_*.py") },
+            @{ name = "base-template";             cwd = "base-template";                   args = @("-B", "-m", "unittest", "discover", "-s", ".", "-p", "test_*.py") },
+            @{ name = "integrations-core";         cwd = "integrations";                    args = @("-B", "-m", "unittest", "discover", "-s", "core", "-p", "test_*.py") },
+            @{ name = "integrations-codex";        cwd = "integrations/codex";              args = @("-B", "-m", "unittest", "discover", "-s", ".", "-p", "test_*.py") },
+            @{ name = "integrations-antigravity";  cwd = "integrations/antigravity";        args = @("-B", "-m", "unittest", "discover", "-s", ".", "-p", "test_*.py") },
+            @{ name = "integrations-claude-code";  cwd = "integrations/claude-code";        args = @("-B", "-m", "unittest", "discover", "-s", ".", "-p", "test_*.py") },
+            @{ name = "integrations-github";       cwd = "integrations/github";             args = @("-B", "-m", "unittest", "discover", "-s", ".", "-p", "test_*.py") }
+          )
+          foreach ($s in $suites) {
+            Write-Host "================ Suite: $($s.name) (cwd=$($s.cwd)) ================"
+            Push-Location $s.cwd
+            try {
+              # cmd 重定向避免 PowerShell 将 stderr 进度条包装成 NativeCommandError
+              & cmd /c "python $($s.args -join ' ') 2>&1"
+              $code = $LASTEXITCODE
+            } finally {
+              Pop-Location
+            }
+            Write-Host "Suite $($s.name) exit code = $code"
+            if ($code -ne 0) {
+              throw "Suite $($s.name) failed with exit code $code"
+            }
+          }
+          Write-Host "All offline suites passed."

@@ -1,6 +1,6 @@
 {
   "figure": "residual_diagnostics",
-  "created_utc": "2026-12-28T08:36:08+00:00",
+  "created_utc": "2026-12-28T08:38:13+00:00",
   "profile": "nature",
   "figsize_mm": [
     89.0,
@@ -10,12 +10,12 @@
     {
       "path": "residual_diagnostics.pdf",
       "bytes": 54310,
-      "sha256": "fd6025e064f79c07510d7fbb35eb72d676b9a0dd859bb88250d6e532f1a708a2"
+      "sha256": "e3b5e54a63134a0b48439e5e44795d159c99f452777d5a4025214e496ef0bf5a"
     },
     {
       "path": "residual_diagnostics.svg",
-      "bytes": 67675,
-      "sha256": "7da8b24c7e65f6fa1a79a0147186c3e449635c899796917281b53bb2009dbac2"
+      "bytes": 66587,
+      "sha256": "8e5d4c1821c9e5d7278ac54f57bb301aa03e25b4662426c715e7e1847199243f"
     },
     {
       "path": "residual_diagnostics.preview.png",

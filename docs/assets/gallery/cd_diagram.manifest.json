@@ -1,6 +1,6 @@
 {
   "figure": "cd_diagram",
-  "created_utc": "2026-12-28T08:35:51+00:00",
+  "created_utc": "2026-12-28T08:37:55+00:00",
   "profile": "nature",
   "figsize_mm": [
     89.0,
@@ -10,12 +10,12 @@
     {
       "path": "cd_diagram.pdf",
       "bytes": 20663,
-      "sha256": "6817be18fe47ce38e13d11a61c6fe5ffdf3c763f39048ed408ea2defeaf79797"
+      "sha256": "d4671c035422d0a351ae27c350e3638bd78f8946705b3247a09a0d32dda5e585"
     },
     {
       "path": "cd_diagram.svg",
-      "bytes": 7826,
-      "sha256": "bc7e5556d63651892866a22e514d518f528ae550795b01132d1b0097c1f5bbdf"
+      "bytes": 7629,
+      "sha256": "1c7b286c2a2bc6e3faa2223a4c9984c21f8c59221849ce970caeade8bb4f0eba"
     },
     {
       "path": "cd_diagram.preview.png",

@@ -1,6 +1,6 @@
 {
   "figure": "group_comparison",
-  "created_utc": "2026-12-28T08:35:46+00:00",
+  "created_utc": "2026-12-28T08:37:50+00:00",
   "profile": "nature",
   "figsize_mm": [
     89.0,
@@ -10,12 +10,12 @@
     {
       "path": "group_comparison.pdf",
       "bytes": 26390,
-      "sha256": "fdebdfe40f0a61ec0a522972c89dbff9f36b6927930e70a64fe1c52d5fc306f1"
+      "sha256": "01307f769bce127157817d00f6ee4d51e62bf969cdfe38c2eba28875e204c696"
     },
     {
       "path": "group_comparison.svg",
-      "bytes": 16980,
-      "sha256": "ec0d9e8f4c4351fdf2dcfe09c2a7b9fa31786de0c4563e9d2c1b9b51902998e7"
+      "bytes": 16613,
+      "sha256": "a0369696721bc5810552e6f9ab578f93bbf4eec1f0b64dcfcaef73f9f1a44196"
     },
     {
       "path": "group_comparison.preview.png",

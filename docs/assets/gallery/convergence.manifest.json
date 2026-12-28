@@ -1,6 +1,6 @@
 {
   "figure": "convergence",
-  "created_utc": "2026-12-28T08:35:44+00:00",
+  "created_utc": "2026-12-28T08:37:48+00:00",
   "profile": "nature",
   "figsize_mm": [
     89.0,
@@ -10,12 +10,12 @@
     {
       "path": "convergence.pdf",
       "bytes": 39057,
-      "sha256": "a677729218e78029fbc39d90f5c97aa6bf4050cc040e525c25acc76cd64ca94f"
+      "sha256": "5e5bd7264f1b27aed413a94a6d0178522a50ded33b1a68e2fdbc77a321497950"
     },
     {
       "path": "convergence.svg",
-      "bytes": 59469,
-      "sha256": "d9c6a5c2450a9141b6511cd2ed2604a0846952e7fb235d2ceef146cb991ae897"
+      "bytes": 57392,
+      "sha256": "2600e7270f5bf2b52d6f658302267876a4533f422b17ebe242a161041ca2f0a8"
     },
     {
       "path": "convergence.preview.png",

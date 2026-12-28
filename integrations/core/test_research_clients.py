@@ -80,7 +80,7 @@ class WebScope(unittest.TestCase):
         self.assertNotIn("private", str(progress))
 
     def test_scope_notice(self):
-        from .research_delivery import pack
+        from core.research_delivery import pack
         for actor, web in [("codex", False), ("codex", True), ("antigravity", True)]:
             turns, _, meta = pack("task", actor, 512, web)
             self.assertEqual("每次工具调用" in turns[0], actor=="codex" and web)
