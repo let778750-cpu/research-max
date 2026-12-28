@@ -1,0 +1,60 @@
+{
+  "figure": "residual_diagnostics",
+  "created_utc": "2026-12-28T08:36:08+00:00",
+  "profile": "nature",
+  "figsize_mm": [
+    89.0,
+    48.95
+  ],
+  "files": [
+    {
+      "path": "residual_diagnostics.pdf",
+      "bytes": 54310,
+      "sha256": "fd6025e064f79c07510d7fbb35eb72d676b9a0dd859bb88250d6e532f1a708a2"
+    },
+    {
+      "path": "residual_diagnostics.svg",
+      "bytes": 67675,
+      "sha256": "7da8b24c7e65f6fa1a79a0147186c3e449635c899796917281b53bb2009dbac2"
+    },
+    {
+      "path": "residual_diagnostics.preview.png",
+      "bytes": 80890,
+      "sha256": "ca2c46ab64c6ce7333895d6eb2d34ffc94dd576a8c1df9371cd31ffc5793ba19"
+    },
+    {
+      "path": "residual_diagnostics.gray.png",
+      "bytes": 41096,
+      "sha256": "f4a06efb77a9763fede4a539d0a82438d7773b3c109f15ba4a0aa0e4552bb665"
+    }
+  ],
+  "rc": {
+    "font.family": [
+      "Arial",
+      "DejaVu Sans"
+    ],
+    "font.size": 7.0,
+    "mathtext.fontset": "dejavusans",
+    "pdf.fonttype": 42,
+    "svg.fonttype": "none",
+    "lines.linewidth": 1.0,
+    "axes.linewidth": 0.5,
+    "savefig.dpi": 300.0
+  },
+  "versions": {
+    "python": "3.12.4",
+    "matplotlib": "3.11.0",
+    "numpy": "2.0.2"
+  },
+  "script": {
+    "path": "figure-craft/templates/recipes/residual_diagnostics.py",
+    "sha256": "a022d3a3a981157163c081d2df1708ea0f190695cbdd8290a7d653eda016a66c"
+  },
+  "sources": [
+    {
+      "path": "示例数据（配方内固定随机种子生成，非真实结果）",
+      "sha256": null,
+      "note": "文件不存在或非本地路径，未计哈希"
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="940" viewBox="0 0 1280 940" role="img" aria-label="research-max and domain base four-layer pairing architecture">
+  <rect x="8" y="8" width="1264" height="924" rx="20" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+<text x="46" y="56" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="26" font-weight="800" fill="#0F172A">research-max × 领域基座：四层搭配架构</text>
+<text x="46" y="86" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="15" fill="#475569">方法库管做事规程与机械检查 · 基座管私有材料、状态与授权边界 · 外部支撑按需接入</text>
+<rect x="1008" y="32" width="232" height="50" rx="25" fill="#0F172A"/>
+<text x="1124" y="63" text-anchor="middle" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="16" font-weight="600" fill="#F8FAFC">研究者：最终判断与授权</text>
+<rect x="32" y="108" width="1216" height="188" rx="14" fill="#FFFFFF" stroke="#0F766E" stroke-opacity="0.35" stroke-width="1.5"/>
+<rect x="32" y="108" width="172" height="188" rx="14" fill="#CCFBF1"/>
+<rect x="190" y="108" width="14" height="188" fill="#CCFBF1"/>
+<rect x="32" y="108" width="6" height="188" rx="3" fill="#0F766E"/>
+<text x="52" y="156" font-family="'Segoe UI','Helvetica Neue',Arial,'PingFang SC','Microsoft YaHei',sans-serif" font-size="25" font-weight="800" fill="#0F766E">层 4</text>
+<text x="52" y="194" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="17" font-weight="700" fill="#0F172A">外部支撑层</text>
+<text x="52" y="220" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="14" fill="#334155">各自独立 · 可选</text>
+<rect x="220" y="122" width="330" height="160" rx="10" fill="#CCFBF1" fill-opacity="0.45" stroke="#0F766E" stroke-opacity="0.25"/>
+<text x="234" y="150" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="14.8" font-weight="700" fill="#0F766E">中央文献库</text>
+<text x="234" y="182" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12.4" fill="#334155">stable_id 与版本归并 · source.pdf · 带页锚点</text>
+<text x="234" y="199" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12.4" fill="#334155">fulltext.md</text>
+<text x="234" y="222" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12.4" fill="#991B1B">不泄笔记/阅读状态：只给受邀路中性供件</text>
+<rect x="572" y="122" width="330" height="160" rx="10" fill="#CCFBF1" fill-opacity="0.45" stroke="#0F766E" stroke-opacity="0.25"/>
+<text x="586" y="150" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="14.8" font-weight="700" fill="#0F766E">三层研究记忆（可选）</text>
+<text x="586" y="182" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12.4" fill="#334155">原文只读归档 / 项目 PLAN+TASKS / 洞见游标库</text>
+<text x="586" y="205" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12.4" fill="#991B1B">受邀路、盲审与被测系统：禁读禁写 Vault</text>
+<rect x="924" y="122" width="330" height="160" rx="10" fill="#CCFBF1" fill-opacity="0.45" stroke="#0F766E" stroke-opacity="0.25"/>
+<text x="938" y="150" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="14.8" font-weight="700" fill="#0F766E">投稿经验库（可选）</text>
+<text x="938" y="182" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12.4" fill="#334155">按当前决策问题查反例 · 区分决定状态与同源稿</text>
+<text x="938" y="205" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12.4" fill="#991B1B">三级证据分级；不解除 D8、不进被测系统</text>
+<rect x="32" y="312" width="1216" height="188" rx="14" fill="#FFFFFF" stroke="#1D4ED8" stroke-opacity="0.35" stroke-width="1.5"/>
+<rect x="32" y="312" width="172" height="188" rx="14" fill="#DBEAFE"/>
+<rect x="190" y="312" width="14" height="188" fill="#DBEAFE"/>
+<rect x="32" y="312" width="6" height="188" rx="3" fill="#1D4ED8"/>
+<text x="52" y="360" font-family="'Segoe UI','Helvetica Neue',Arial,'PingFang SC','Microsoft YaHei',sans-serif" font-size="25" font-weight="800" fill="#1D4ED8">层 3</text>
+<text x="52" y="398" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="17" font-weight="700" fill="#0F172A">领域基座工作区</text>
+<text x="52" y="424" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="14" fill="#334155">你的私有仓库</text>
+<rect x="220" y="326" width="330" height="160" rx="10" fill="#DBEAFE" fill-opacity="0.45" stroke="#1D4ED8" stroke-opacity="0.25"/>
+<text x="234" y="354" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="14.8" font-weight="700" fill="#1D4ED8">薄常驻 AGENTS + README 地图</text>
+<text x="234" y="386" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12.4" fill="#334155">复用 project-agents 薄规范 · README 登记目录与</text>
+<text x="234" y="403" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12.4" fill="#334155">授权</text>
+<text x="234" y="426" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12.4" fill="#991B1B">先辨角色：主持 / 受邀 / 评议 / 被测权限各异</text>
+<rect x="572" y="326" width="330" height="160" rx="10" fill="#DBEAFE" fill-opacity="0.45" stroke="#1D4ED8" stroke-opacity="0.25"/>
+<text x="586" y="354" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="14.8" font-weight="700" fill="#1D4ED8">按问题组织的项目目录</text>
+<text x="586" y="386" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12.4" fill="#334155">README 问题入口 · PLAN 设计 · TASKS 唯一进度</text>
+<text x="586" y="409" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12.4" fill="#991B1B">过程记录与隔离讨论留存回执、哈希与互审</text>
+<rect x="924" y="326" width="330" height="160" rx="10" fill="#DBEAFE" fill-opacity="0.45" stroke="#1D4ED8" stroke-opacity="0.25"/>
+<text x="938" y="354" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="14.8" font-weight="700" fill="#1D4ED8">领域确定性框架（可选）</text>
+<text x="938" y="386" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12.4" fill="#334155">LLM 建模提案与诊断 → 确定性验证 → 事务提交</text>
+<text x="938" y="409" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12.4" fill="#991B1B">LLM 无直接状态写权限；自检 ≠ 科学结论</text>
+<rect x="32" y="516" width="1216" height="188" rx="14" fill="#FFFFFF" stroke="#6D28D9" stroke-opacity="0.35" stroke-width="1.5"/>
+<rect x="32" y="516" width="172" height="188" rx="14" fill="#EDE9FE"/>
+<rect x="190" y="516" width="14" height="188" fill="#EDE9FE"/>
+<rect x="32" y="516" width="6" height="188" rx="3" fill="#6D28D9"/>
+<text x="52" y="564" font-family="'Segoe UI','Helvetica Neue',Arial,'PingFang SC','Microsoft YaHei',sans-serif" font-size="25" font-weight="800" fill="#6D28D9">层 2</text>
+<text x="52" y="602" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="17" font-weight="700" fill="#0F172A">技能挂载与入口</text>
+<text x="52" y="628" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="14" fill="#334155">一次配置 · 扁平</text>
+<rect x="220" y="530" width="330" height="160" rx="10" fill="#EDE9FE" fill-opacity="0.45" stroke="#6D28D9" stroke-opacity="0.25"/>
+<text x="234" y="558" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="14.8" font-weight="700" fill="#6D28D9">.claude/skills</text>
+<text x="234" y="590" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12.4" fill="#334155">7 个技能目录分别 junction 或 symlink 挂载</text>
+<text x="234" y="613" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12.4" fill="#991B1B">Win junction 免管理员；link_skills.py 幂等</text>
+<rect x="572" y="530" width="330" height="160" rx="10" fill="#EDE9FE" fill-opacity="0.45" stroke="#6D28D9" stroke-opacity="0.25"/>
+<text x="586" y="558" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="14.8" font-weight="700" fill="#6D28D9">.agents/skills</text>
+<text x="586" y="590" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12.4" fill="#334155">面向 Codex / Kimi / Cursor 等 .agents 宿主</text>
+<text x="586" y="613" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12.4" fill="#991B1B">冲突整批不覆盖；支持 --check 与 --unlink</text>
+<rect x="924" y="530" width="330" height="160" rx="10" fill="#EDE9FE" fill-opacity="0.45" stroke="#6D28D9" stroke-opacity="0.25"/>
+<text x="938" y="558" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="14.8" font-weight="700" fill="#6D28D9">CLAUDE.md · GEMINI.md</text>
+<text x="938" y="590" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12.4" fill="#334155">CLAUDE.md 首行 @../AGENTS.md 引入同一根规范</text>
+<text x="938" y="613" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12.4" fill="#991B1B">各客户端共用同一套 D8 与授权底线</text>
+<rect x="32" y="720" width="1216" height="188" rx="14" fill="#FFFFFF" stroke="#B45309" stroke-opacity="0.35" stroke-width="1.5"/>
+<rect x="32" y="720" width="172" height="188" rx="14" fill="#FEF3C7"/>
+<rect x="190" y="720" width="14" height="188" fill="#FEF3C7"/>
+<rect x="32" y="720" width="6" height="188" rx="3" fill="#B45309"/>
+<text x="52" y="768" font-family="'Segoe UI','Helvetica Neue',Arial,'PingFang SC','Microsoft YaHei',sans-serif" font-size="25" font-weight="800" fill="#B45309">层 1</text>
+<text x="52" y="806" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="17" font-weight="700" fill="#0F172A">方法库</text>
+<text x="52" y="832" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="14" fill="#334155">research-max</text>
+<rect x="220" y="734" width="330" height="160" rx="10" fill="#FEF3C7" fill-opacity="0.45" stroke="#B45309" stroke-opacity="0.25"/>
+<text x="234" y="762" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="14.8" font-weight="700" fill="#B45309">7 项自包含技能</text>
+<text x="234" y="794" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12.4" fill="#334155">选题核验 · 执行关卡 · 论文写作 · 科研绘图</text>
+<text x="234" y="817" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12.4" fill="#991B1B">报告 · 结论交付 · 投入止损（入口 13–29 行）</text>
+<rect x="572" y="734" width="330" height="160" rx="10" fill="#FEF3C7" fill-opacity="0.45" stroke="#B45309" stroke-opacity="0.25"/>
+<text x="586" y="762" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="14.8" font-weight="700" fill="#B45309">离线机械检查</text>
+<text x="586" y="794" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12.4" fill="#334155">research_infra · writing_lint · figure_lint</text>
+<text x="586" y="811" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12.4" fill="#334155">等</text>
+<text x="586" y="834" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12.4" fill="#991B1B">本地离线运行、不调模型（0 API 费用）</text>
+<rect x="924" y="734" width="330" height="160" rx="10" fill="#FEF3C7" fill-opacity="0.45" stroke="#B45309" stroke-opacity="0.25"/>
+<text x="938" y="762" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="14.8" font-weight="700" fill="#B45309">可选 integrations</text>
+<text x="938" y="794" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12.4" fill="#334155">offline_study.py 零成本离线演练独立与互审</text>
+<text x="938" y="817" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12.4" fill="#991B1B">默认模拟不耗额度；真实 --live 须当轮授权</text>
+<line x1="640" y1="296" x2="640" y2="310" stroke="#64748B" stroke-width="2"/>
+<polygon points="636,305 644,305 640,312" fill="#64748B"/>
+<line x1="640" y1="500" x2="640" y2="514" stroke="#64748B" stroke-width="2"/>
+<polygon points="636,509 644,509 640,516" fill="#64748B"/>
+<line x1="640" y1="704" x2="640" y2="718" stroke="#64748B" stroke-width="2"/>
+<polygon points="636,713 644,713 640,720" fill="#64748B"/>
+</svg>

@@ -1,0 +1,30 @@
+flowchart TB
+  U[研究者：最终判断与授权来源] --> B3
+  subgraph B2[层 2 · 挂载与客户端入口]
+    L2A[.claude/skills 单技能扁平挂载]
+    L2B[.agents/skills 单技能扁平挂载]
+    L2C[AGENTS.md 与 CLAUDE.md GEMINI.md]
+  end
+  subgraph B1[层 1 · 方法库 research-max]
+    S[七项自包含技能：薄入口按需读 references]
+    T[离线机械检查：不联网不调模型]
+    I[可选 integrations：跨端桥接与匿名互审]
+  end
+  subgraph B3[层 3 · 领域基座工作区 私有]
+    R[薄常驻 AGENTS.md 与根 README 目录地图]
+    P[按问题分项目 PLAN.md 与 TASKS.md 分离]
+    D[可选领域确定性框架：LLM 提案 程序事务提交]
+  end
+  subgraph B4[层 4 · 外部支撑层 可选独立]
+    F[中央文献库：stable_id 版本归并 页锚点]
+    M[三层记忆分离：原文 PLAN TASKS 洞见游标]
+    E[投稿经验库：按问题查反例 三级分级]
+  end
+  L2A --> S
+  L2B --> S
+  L2C --> R
+  R --> P
+  F -->|中性供件 剥离批注与阅读状态| I
+  M -.->|受邀路与盲审禁读禁写| I
+  E -->|按需查反例| P
+  I --> P

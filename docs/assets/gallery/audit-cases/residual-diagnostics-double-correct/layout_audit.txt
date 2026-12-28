@@ -1,0 +1,6 @@
+command: python figure-craft/templates/recipes/residual_diagnostics.py --profile nature --width double --lang en
+exit_code: 0
+
+版面自检：residual_diagnostics
+  未发现可机械判定的版面问题。
+  已写出：residual_diagnostics.pdf，residual_diagnostics.svg，residual_diagnostics.preview.png，residual_diagnostics.gray.png

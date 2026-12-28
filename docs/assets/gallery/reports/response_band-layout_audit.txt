@@ -1,0 +1,6 @@
+command: python figure-craft/templates/recipes/response_band.py --profile nature --width single --lang en --out <staging> --formats pdf,svg
+exit_code: 0
+
+版面自检：response_band
+  未发现可机械判定的版面问题。
+  已写出：response_band.pdf，response_band.svg，response_band.preview.png，response_band.gray.png

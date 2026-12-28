@@ -1,0 +1,7 @@
+command: python figure-craft/templates/recipes/cd_diagram.py --profile nature --width single --lang en --out <staging> --formats pdf,svg
+exit_code: 0
+
+  Friedman χ²=39.00, p=2.4e-07
+版面自检：cd_diagram
+  未发现可机械判定的版面问题。
+  已写出：cd_diagram.pdf，cd_diagram.svg，cd_diagram.preview.png，cd_diagram.gray.png

@@ -1,0 +1,8 @@
+command: python figure-craft/templates/recipes/paired.py --profile nature --width single --lang en --out <staging> --formats pdf,svg
+exit_code: 0
+
+版面自检：paired
+  未发现可机械判定的版面问题。
+  [配色提示] 灰度区分：ΔL* < 10 的配对：#999999/#d55e00(9.0)，#0072b2/#d55e00(8.2)，#0072b2/#595959(8.1)；灰度打印需线型或标记冗余
+  [配色提示] 背景对比度：对 #FFFFFF 低于 3:1：#999999=2.85；细线与小标记改深色或加描边
+  已写出：paired.pdf，paired.svg，paired.preview.png，paired.gray.png

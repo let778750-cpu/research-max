@@ -1,0 +1,61 @@
+{
+  "figure": "convergence",
+  "created_utc": "2026-12-28T08:35:59+00:00",
+  "profile": "ieee",
+  "figsize_mm": [
+    88.9,
+    54.94
+  ],
+  "files": [
+    {
+      "path": "convergence.pdf",
+      "bytes": 43920,
+      "sha256": "20b164f668ca2d915665116d846a8ad52286bf168909ad1fff4c5c1d0e146309"
+    },
+    {
+      "path": "convergence.svg",
+      "bytes": 59722,
+      "sha256": "8a67da20634e45cccb88a03ad37c4703cae5fd3f796a07a3bbc73f46beb5cb02"
+    },
+    {
+      "path": "convergence.preview.png",
+      "bytes": 91155,
+      "sha256": "0edf28e98ec5bf7b51ab61fdcf41047891e35e3fdf3845d3f555163a7ed544a2"
+    },
+    {
+      "path": "convergence.gray.png",
+      "bytes": 40465,
+      "sha256": "9c0e7087856f89cb73f7035d376e7d8e571c9e5e410035600f434390c91870f1"
+    }
+  ],
+  "rc": {
+    "font.family": [
+      "Times New Roman",
+      "STIXGeneral",
+      "DejaVu Serif"
+    ],
+    "font.size": 8.0,
+    "mathtext.fontset": "stix",
+    "pdf.fonttype": 42,
+    "svg.fonttype": "none",
+    "lines.linewidth": 1.0,
+    "axes.linewidth": 0.6,
+    "savefig.dpi": 600.0
+  },
+  "versions": {
+    "python": "3.12.4",
+    "matplotlib": "3.11.0",
+    "numpy": "2.0.2"
+  },
+  "script": {
+    "path": "figure-craft/templates/recipes/convergence.py",
+    "sha256": "105c81368830e0bdb2430c11d1e9c6db9f6af4f3534eda125cc0fd36ccfb056c"
+  },
+  "sources": [
+    {
+      "path": "示例数据（配方内固定随机种子生成，非真实结果）",
+      "sha256": null,
+      "note": "文件不存在或非本地路径，未计哈希"
+    }
+  ]
+}

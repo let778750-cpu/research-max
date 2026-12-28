@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="656" viewBox="0 0 1280 656" role="img" aria-label="Real offline CLI check outputs for research-max">
+  <rect x="1" y="1" width="1278" height="654" rx="16" fill="#0B1220" stroke="#334155" stroke-width="2"/>
+<rect x="1" y="1" width="1278" height="52" rx="16" fill="#1E293B"/>
+<rect x="1" y="36" width="1278" height="18" fill="#1E293B"/>
+<circle cx="30" cy="27" r="7" fill="#FB7185"/><circle cx="52" cy="27" r="7" fill="#FBBF24"/><circle cx="74" cy="27" r="7" fill="#34D399"/>
+<text x="640" y="33" text-anchor="middle" font-family="'Cascadia Code','JetBrains Mono',Consolas,'Courier New',monospace" font-size="14" fill="#CBD5E1">research-max — offline checks (PYTHONUTF8=1 · no network · no model calls)</text>
+<text x="30" y="88" font-family="'Cascadia Code','JetBrains Mono',Consolas,'Courier New',monospace" font-size="14" font-weight="700" fill="#38BDF8" xml:space="preserve">$ python research-execution/scripts/research_infra.py init --dest &lt;scratch&gt;/demo-study --name DemoStudy</text>
+<rect x="1178" y="71" width="72" height="23" rx="11" fill="#14532D"/>
+<text x="1214.0" y="88" text-anchor="middle" font-family="'Cascadia Code','JetBrains Mono',Consolas,'Courier New',monospace" font-size="12.5" font-weight="700" fill="#86EFAC">exit 0</text>
+<text x="44" y="112" font-family="'Cascadia Code','JetBrains Mono',Consolas,'Courier New',monospace" font-size="13" fill="#CBD5E1" xml:space="preserve">↳ task_source = &quot;TASKS.md&quot; (writes TASKS.md and PLAN.md skeleton)</text>
+<text x="44" y="131" font-family="'Cascadia Code','JetBrains Mono',Consolas,'Courier New',monospace" font-size="13" fill="#CBD5E1" xml:space="preserve">↳ next: 填写PLAN.md并拆分模块任务；G0—G9仅为阶段占位，没有任务被自动验收</text>
+<text x="30" y="166" font-family="'Cascadia Code','JetBrains Mono',Consolas,'Courier New',monospace" font-size="14" font-weight="700" fill="#38BDF8" xml:space="preserve">$ python research-execution/scripts/research_infra.py check --root &lt;scratch&gt;/demo-study</text>
+<rect x="1178" y="149" width="72" height="23" rx="11" fill="#14532D"/>
+<text x="1214.0" y="166" text-anchor="middle" font-family="'Cascadia Code','JetBrains Mono',Consolas,'Courier New',monospace" font-size="12.5" font-weight="700" fill="#86EFAC">exit 0</text>
+<text x="44" y="190" font-family="'Cascadia Code','JetBrains Mono',Consolas,'Courier New',monospace" font-size="13" fill="#4ADE80" xml:space="preserve">↳ ok = true | errors = 0 | counts = {&quot;TODO&quot;: 10} | ready_tasks = [&quot;G0&quot;]</text>
+<text x="44" y="209" font-family="'Cascadia Code','JetBrains Mono',Consolas,'Courier New',monospace" font-size="13" fill="#FBBF24" xml:space="preserve">↳ warning: 本检查不认证科学正确、复核独立性、完整冻结范围或投稿合规</text>
+<text x="30" y="244" font-family="'Cascadia Code','JetBrains Mono',Consolas,'Courier New',monospace" font-size="14" font-weight="700" fill="#38BDF8" xml:space="preserve">$ python figure-craft/templates/recipes/convergence.py --profile ieee --width single --lang en</text>
+<rect x="1178" y="227" width="72" height="23" rx="11" fill="#14532D"/>
+<text x="1214.0" y="244" text-anchor="middle" font-family="'Cascadia Code','JetBrains Mono',Consolas,'Courier New',monospace" font-size="12.5" font-weight="700" fill="#86EFAC">exit 0</text>
+<text x="44" y="268" font-family="'Cascadia Code','JetBrains Mono',Consolas,'Courier New',monospace" font-size="13" fill="#CBD5E1" xml:space="preserve">↳ recipe self-check: 未发现可机械判定的版面问题。 [recipe exit 0]</text>
+<text x="44" y="287" font-family="'Cascadia Code','JetBrains Mono',Consolas,'Courier New',monospace" font-size="13" fill="#CBD5E1" xml:space="preserve">↳ output files: convergence.pdf, convergence.preview.png, convergence.gray.png (+manifest)</text>
+<text x="30" y="322" font-family="'Cascadia Code','JetBrains Mono',Consolas,'Courier New',monospace" font-size="14" font-weight="700" fill="#38BDF8" xml:space="preserve">$ python figure-craft/scripts/figure_lint.py &lt;scratch&gt;/demo-study/figures/convergence.pdf --profile ieee</text>
+<rect x="1178" y="305" width="72" height="23" rx="11" fill="#14532D"/>
+<text x="1214.0" y="322" text-anchor="middle" font-family="'Cascadia Code','JetBrains Mono',Consolas,'Courier New',monospace" font-size="12.5" font-weight="700" fill="#86EFAC">exit 0</text>
+<text x="44" y="346" font-family="'Cascadia Code','JetBrains Mono',Consolas,'Courier New',monospace" font-size="13" fill="#4ADE80" xml:space="preserve">↳ 信息] 字体清单：TimesNewRomanPSMT(Type0)</text>
+<text x="44" y="365" font-family="'Cascadia Code','JetBrains Mono',Consolas,'Courier New',monospace" font-size="13" fill="#4ADE80" xml:space="preserve">↳ 结论：机械项通过；视觉与统计核对仍需人工完成。</text>
+<text x="30" y="400" font-family="'Cascadia Code','JetBrains Mono',Consolas,'Courier New',monospace" font-size="14" font-weight="700" fill="#38BDF8" xml:space="preserve">$ python turn-report/scripts/reply_lint.py --stdin --json # evidence-anchored sample (GOOD_SAMPLE)</text>
+<rect x="1178" y="383" width="72" height="23" rx="11" fill="#14532D"/>
+<text x="1214.0" y="400" text-anchor="middle" font-family="'Cascadia Code','JetBrains Mono',Consolas,'Courier New',monospace" font-size="12.5" font-weight="700" fill="#86EFAC">exit 0</text>
+<text x="44" y="424" font-family="'Cascadia Code','JetBrains Mono',Consolas,'Courier New',monospace" font-size="13" fill="#4ADE80" xml:space="preserve">↳ verdict = 0 (通过) | CJK chars = 262 | evidence anchors = 23 (87.8/kCJK)</text>
+<text x="44" y="443" font-family="'Cascadia Code','JetBrains Mono',Consolas,'Courier New',monospace" font-size="13" fill="#4ADE80" xml:space="preserve">↳ [pass] TR1 结论行: 首句直接进入内容：**结论：这批报告只回答一个问题——&quot;先把计算排满、再安排</text>
+<text x="44" y="462" font-family="'Cascadia Code','JetBrains Mono',Consolas,'Courier New',monospace" font-size="13" fill="#4ADE80" xml:space="preserve">↳ [pass] TR2 免责分布: 边界段外免责 0 处</text>
+<text x="30" y="497" font-family="'Cascadia Code','JetBrains Mono',Consolas,'Courier New',monospace" font-size="14" font-weight="700" fill="#38BDF8" xml:space="preserve">$ python turn-report/scripts/reply_lint.py --stdin --json # hedged boilerplate (HEDGED_SAMPLE)</text>
+<rect x="1178" y="480" width="72" height="23" rx="11" fill="#7F1D1D"/>
+<text x="1214.0" y="497" text-anchor="middle" font-family="'Cascadia Code','JetBrains Mono',Consolas,'Courier New',monospace" font-size="12.5" font-weight="700" fill="#FECACA">exit 2</text>
+<text x="44" y="521" font-family="'Cascadia Code','JetBrains Mono',Consolas,'Courier New',monospace" font-size="13" fill="#FCA5A5" xml:space="preserve">↳ verdict = 2 (失败) | CJK chars = 116 | evidence anchors = 0</text>
+<text x="44" y="540" font-family="'Cascadia Code','JetBrains Mono',Consolas,'Courier New',monospace" font-size="13" fill="#FCA5A5" xml:space="preserve">↳ [fail] TR2 免责分布: 边界段外免责 5 处，应合并进边界段</text>
+<text x="44" y="559" font-family="'Cascadia Code','JetBrains Mono',Consolas,'Courier New',monospace" font-size="13" fill="#FCA5A5" xml:space="preserve">↳ [fail] TR4 模板残留: 模板化表达 4 种：如有需要、希望能帮到你、我理解你的、综上所述</text>
+<line x1="30" y1="600" x2="1250" y2="600" stroke="#1E293B" stroke-width="1.5"/>
+<text x="30" y="626" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="13.5" fill="#94A3B8">真实离线捕获 · 完整未删减命令与输出见 docs/assets/demo-terminal-transcript.txt · 原则：机械检查通过 ≠ 科学验收</text>
+</svg>

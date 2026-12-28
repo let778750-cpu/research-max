@@ -1,0 +1,6 @@
+command: python figure-craft/templates/recipes/residual_diagnostics.py --profile nature --width single --lang en
+exit_code: 2
+
+版面自检：residual_diagnostics
+  [失败] 出界裁切：「Standardized residual」 越出画布
+  已写出：residual_diagnostics.pdf，residual_diagnostics.svg，residual_diagnostics.preview.png，residual_diagnostics.gray.png

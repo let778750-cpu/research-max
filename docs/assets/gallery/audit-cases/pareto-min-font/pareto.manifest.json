@@ -1,0 +1,60 @@
+{
+  "figure": "pareto",
+  "created_utc": "2026-12-28T08:36:05+00:00",
+  "profile": "nature",
+  "figsize_mm": [
+    89.0,
+    71.2
+  ],
+  "files": [
+    {
+      "path": "pareto.pdf",
+      "bytes": 61401,
+      "sha256": "5056a047513806fe1ad8ccba4e117982d295044ac133321030cd6b5e3339ff90"
+    },
+    {
+      "path": "pareto.svg",
+      "bytes": 30562,
+      "sha256": "f72e79af261f69163a2c049b7285ea01777f05228e888de8d2a040baa619badb"
+    },
+    {
+      "path": "pareto.preview.png",
+      "bytes": 95707,
+      "sha256": "5970fb23d312d943b7bd4ded282ea045252d0b1c39da0b1ae83d225ecbcd8dfa"
+    },
+    {
+      "path": "pareto.gray.png",
+      "bytes": 44215,
+      "sha256": "935ec2979e18648b37bdb6f26c11b2851d94f488cc461cc94a5778e1df4971bc"
+    }
+  ],
+  "rc": {
+    "font.family": [
+      "Arial",
+      "DejaVu Sans"
+    ],
+    "font.size": 7.0,
+    "mathtext.fontset": "dejavusans",
+    "pdf.fonttype": 42,
+    "svg.fonttype": "none",
+    "lines.linewidth": 1.0,
+    "axes.linewidth": 0.5,
+    "savefig.dpi": 300.0
+  },
+  "versions": {
+    "python": "3.12.4",
+    "matplotlib": "3.11.0",
+    "numpy": "2.0.2"
+  },
+  "script": {
+    "path": "figure-craft/templates/recipes/pareto.py",
+    "sha256": "a6fc1f0533659af3697aaaad61daf198789dcfaca3e1cdf8b0dff3e54a0d0a16"
+  },
+  "sources": [
+    {
+      "path": "示例数据（配方内固定随机种子生成，非真实结果）",
+      "sha256": null,
+      "note": "文件不存在或非本地路径，未计哈希"
+    }
+  ]
+}

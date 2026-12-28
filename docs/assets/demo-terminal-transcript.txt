@@ -1,0 +1,192 @@
+research-max — Offline CLI demo transcript (real captured outputs; no network; no model calls)
+Placeholder note: <scratch> = a disposable temporary directory created and deleted for this run.
+Reproduce with PYTHONUTF8=1 (or python -X utf8) and Python 3.12+ (matplotlib, numpy, pymupdf installed).
+GOOD_SAMPLE and HEDGED_SAMPLE are the fixture strings defined in turn-report/scripts/test_reply_lint.py.
+
+$ python research-execution/scripts/research_infra.py init --dest <scratch>/demo-study --name DemoStudy --task-format markdown
+[exit code: 0]
+{
+  "created": "<scratch>\\demo-study",
+  "task_source": "TASKS.md",
+  "next": "填写PLAN.md并拆分模块任务；G0—G9仅为阶段占位，没有任务被自动验收"
+}
+
+$ python research-execution/scripts/research_infra.py check --root <scratch>/demo-study
+[exit code: 0]
+{
+  "ok": true,
+  "errors": [],
+  "warnings": [
+    "本检查不认证科学正确、复核独立性、完整冻结范围或投稿合规"
+  ],
+  "counts": {
+    "TODO": 10
+  },
+  "ready_tasks": [
+    "G0"
+  ],
+  "task_source": "TASKS.md",
+  "plan": {
+    "path": "PLAN.md",
+    "revision": "R1"
+  }
+}
+
+$ python figure-craft/templates/recipes/convergence.py --profile ieee --width single --lang en --out <scratch>/demo-study/figures --formats pdf
+[exit code: 0]
+版面自检：convergence
+  未发现可机械判定的版面问题。
+  [配色提示] 灰度区分：ΔL* < 10 的配对：#0072b2/#d55e00(8.2)，#d55e00/#009e73(3.5)；灰度打印需线型或标记冗余
+  已写出：convergence.pdf，convergence.preview.png，convergence.gray.png
+
+$ python figure-craft/scripts/figure_lint.py <scratch>/demo-study/figures/convergence.pdf --profile ieee --columns single
+[exit code: 0]
+图件自检：<scratch>\demo-study\figures\convergence.pdf
+  未发现可机械判定的问题。
+  [信息] 字体清单：TimesNewRomanPSMT(Type0)
+结论：机械项通过；视觉与统计核对仍需人工完成。
+
+$ python turn-report/scripts/reply_lint.py --stdin --json   # stdin = GOOD_SAMPLE from test_reply_lint.py
+[exit code: 0]
+{
+  "verdict": 0,
+  "verdict_text": "通过",
+  "stats": {
+    "cjk": 262,
+    "anchors": 23,
+    "density_per_kcjk": 87.8,
+    "chars": 586
+  },
+  "checks": [
+    {
+      "id": "TR1",
+      "name": "结论行",
+      "level": "pass",
+      "message": "首句直接进入内容：**结论：这批报告只回答一个问题——\"先把计算排满、再安排回传\"会亏多少。同一批",
+      "hits": []
+    },
+    {
+      "id": "TR2",
+      "name": "免责分布",
+      "level": "pass",
+      "message": "边界段外免责 0 处",
+      "hits": []
+    },
+    {
+      "id": "TR3",
+      "name": "空泛词",
+      "level": "pass",
+      "message": "空泛抽象词 0 处",
+      "hits": []
+    },
+    {
+      "id": "TR4",
+      "name": "模板残留",
+      "level": "pass",
+      "message": "未命中",
+      "hits": []
+    },
+    {
+      "id": "TR5",
+      "name": "锚点密度",
+      "level": "pass",
+      "message": "每千字锚点 87.8 处，共 23 处",
+      "hits": []
+    },
+    {
+      "id": "TR6",
+      "name": "结尾软化",
+      "level": "pass",
+      "message": "未命中",
+      "hits": []
+    },
+    {
+      "id": "TR7",
+      "name": "缩写首现",
+      "level": "pass",
+      "message": "未命中",
+      "hits": []
+    }
+  ]
+}
+
+$ python turn-report/scripts/reply_lint.py --stdin --json   # stdin = HEDGED_SAMPLE from test_reply_lint.py
+[exit code: 2]
+{
+  "verdict": 2,
+  "verdict_text": "失败",
+  "stats": {
+    "cjk": 116,
+    "anchors": 0,
+    "density_per_kcjk": 0.0,
+    "chars": 131
+  },
+  "checks": [
+    {
+      "id": "TR1",
+      "name": "结论行",
+      "level": "warn",
+      "message": "开场是导览，判断被推迟（命中：我理解你的）",
+      "hits": [
+        "我理解你的"
+      ]
+    },
+    {
+      "id": "TR2",
+      "name": "免责分布",
+      "level": "fail",
+      "message": "边界段外免责 5 处，应合并进边界段",
+      "hits": [
+        "需要注意的是",
+        "不能完全排除",
+        "在一定程度上",
+        "可能存在",
+        "仅供参考"
+      ]
+    },
+    {
+      "id": "TR3",
+      "name": "空泛词",
+      "level": "pass",
+      "message": "空泛抽象词 0 处",
+      "hits": []
+    },
+    {
+      "id": "TR4",
+      "name": "模板残留",
+      "level": "fail",
+      "message": "模板化表达 4 种：如有需要、希望能帮到你、我理解你的、综上所述",
+      "hits": [
+        "如有需要",
+        "希望能帮到你",
+        "我理解你的",
+        "综上所述"
+      ]
+    },
+    {
+      "id": "TR5",
+      "name": "锚点密度",
+      "level": "pass",
+      "message": "每千字锚点 0.0 处，共 0 处",
+      "hits": []
+    },
+    {
+      "id": "TR6",
+      "name": "结尾软化",
+      "level": "warn",
+      "message": "结尾有软化表述：仅供参考、可以继续、如有需要",
+      "hits": [
+        "仅供参考",
+        "如有需要",
+        "可以继续"
+      ]
+    },
+    {
+      "id": "TR7",
+      "name": "缩写首现",
+      "level": "pass",
+      "message": "未命中",
+      "hits": []
+    }
+  ]
+}

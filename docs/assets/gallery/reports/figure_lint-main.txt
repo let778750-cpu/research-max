@@ -1,0 +1,32 @@
+command: python figure-craft/scripts/figure_lint.py docs/assets/gallery/convergence.pdf docs/assets/gallery/group_comparison.pdf docs/assets/gallery/response_band.pdf docs/assets/gallery/cd_diagram.pdf docs/assets/gallery/gantt.pdf docs/assets/gallery/paired.pdf --profile nature --columns single
+exit_code: 0
+
+图件自检：docs/assets/gallery/convergence.pdf
+  未发现可机械判定的问题。
+  [信息] 字体清单：ArialMT(Type0)
+结论：机械项通过；视觉与统计核对仍需人工完成。
+
+图件自检：docs/assets/gallery/group_comparison.pdf
+  未发现可机械判定的问题。
+  [信息] 字体清单：ArialMT(Type0)
+结论：机械项通过；视觉与统计核对仍需人工完成。
+
+图件自检：docs/assets/gallery/response_band.pdf
+  未发现可机械判定的问题。
+  [信息] 字体清单：ArialMT(Type0)
+结论：机械项通过；视觉与统计核对仍需人工完成。
+
+图件自检：docs/assets/gallery/cd_diagram.pdf
+  未发现可机械判定的问题。
+  [信息] 字体清单：ArialMT(Type0)
+结论：机械项通过；视觉与统计核对仍需人工完成。
+
+图件自检：docs/assets/gallery/gantt.pdf
+  未发现可机械判定的问题。
+  [信息] 字体清单：ArialMT(Type0)
+结论：机械项通过；视觉与统计核对仍需人工完成。
+
+图件自检：docs/assets/gallery/paired.pdf
+  未发现可机械判定的问题。
+  [信息] 字体清单：Arial-BoldMT(Type0), ArialMT(Type0)
+结论：机械项通过；视觉与统计核对仍需人工完成。

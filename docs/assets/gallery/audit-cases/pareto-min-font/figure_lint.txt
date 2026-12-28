@@ -1,0 +1,7 @@
+command: python figure-craft/scripts/figure_lint.py docs/assets/gallery/audit-cases/pareto-min-font/pareto.pdf --profile nature --columns single
+exit_code: 2
+
+图件自检：docs/assets/gallery/audit-cases/pareto-min-font/pareto.pdf
+  [失败] 最小字号：最小值约 4.90 pt，低于下限 5 pt
+  [信息] 字体清单：ArialMT(Type0), DejaVuSans(Type0), DejaVuSans-Oblique(Type0)
+结论：未通过，按规则不得交付。

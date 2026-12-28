@@ -1,0 +1,60 @@
+{
+  "figure": "cd_diagram",
+  "created_utc": "2026-12-28T08:35:51+00:00",
+  "profile": "nature",
+  "figsize_mm": [
+    89.0,
+    37.38
+  ],
+  "files": [
+    {
+      "path": "cd_diagram.pdf",
+      "bytes": 20663,
+      "sha256": "6817be18fe47ce38e13d11a61c6fe5ffdf3c763f39048ed408ea2defeaf79797"
+    },
+    {
+      "path": "cd_diagram.svg",
+      "bytes": 7826,
+      "sha256": "bc7e5556d63651892866a22e514d518f528ae550795b01132d1b0097c1f5bbdf"
+    },
+    {
+      "path": "cd_diagram.preview.png",
+      "bytes": 26285,
+      "sha256": "1e58a6ba2c78a1172438dcaf6d34cfd8b39eb8b20e6ea80b19284a74a2f8fccc"
+    },
+    {
+      "path": "cd_diagram.gray.png",
+      "bytes": 13110,
+      "sha256": "773bfd91e433f730b86027c480476d9d94736b7b8a8e2501ea128793ef47e566"
+    }
+  ],
+  "rc": {
+    "font.family": [
+      "Arial",
+      "DejaVu Sans"
+    ],
+    "font.size": 7.0,
+    "mathtext.fontset": "dejavusans",
+    "pdf.fonttype": 42,
+    "svg.fonttype": "none",
+    "lines.linewidth": 1.0,
+    "axes.linewidth": 0.5,
+    "savefig.dpi": 300.0
+  },
+  "versions": {
+    "python": "3.12.4",
+    "matplotlib": "3.11.0",
+    "numpy": "2.0.2"
+  },
+  "script": {
+    "path": "figure-craft/templates/recipes/cd_diagram.py",
+    "sha256": "735ab896c6ea1e0aebcb7ec2329df42ccb46e6a9a33ac3e55cc35be0ac431b1f"
+  },
+  "sources": [
+    {
+      "path": "示例数据（配方内固定随机种子生成，非真实结果）",
+      "sha256": null,
+      "note": "文件不存在或非本地路径，未计哈希"
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "figure": "group_comparison",
+  "created_utc": "2026-12-28T08:35:46+00:00",
+  "profile": "nature",
+  "figsize_mm": [
+    89.0,
+    66.75
+  ],
+  "files": [
+    {
+      "path": "group_comparison.pdf",
+      "bytes": 26390,
+      "sha256": "fdebdfe40f0a61ec0a522972c89dbff9f36b6927930e70a64fe1c52d5fc306f1"
+    },
+    {
+      "path": "group_comparison.svg",
+      "bytes": 16980,
+      "sha256": "ec0d9e8f4c4351fdf2dcfe09c2a7b9fa31786de0c4563e9d2c1b9b51902998e7"
+    },
+    {
+      "path": "group_comparison.preview.png",
+      "bytes": 30519,
+      "sha256": "60638fa116a1a37c8c62d22fc2a5180db5055ffb217ef5b661f263e536176ec5"
+    },
+    {
+      "path": "group_comparison.gray.png",
+      "bytes": 14227,
+      "sha256": "d6ed3d43bd00127d8fb4709ba182cccc440ea7be9d2d5a659ffa17e8f6ffb91c"
+    }
+  ],
+  "rc": {
+    "font.family": [
+      "Arial",
+      "DejaVu Sans"
+    ],
+    "font.size": 7.0,
+    "mathtext.fontset": "dejavusans",
+    "pdf.fonttype": 42,
+    "svg.fonttype": "none",
+    "lines.linewidth": 1.0,
+    "axes.linewidth": 0.5,
+    "savefig.dpi": 300.0
+  },
+  "versions": {
+    "python": "3.12.4",
+    "matplotlib": "3.11.0",
+    "numpy": "2.0.2"
+  },
+  "script": {
+    "path": "figure-craft/templates/recipes/group_comparison.py",
+    "sha256": "880ca45ccbe6905d4b4c540c1c57a380f5e3b2615c842a888efb9ddae2d7e05c"
+  },
+  "sources": [
+    {
+      "path": "示例数据（配方内固定随机种子生成，非真实结果）",
+      "sha256": null,
+      "note": "文件不存在或非本地路径，未计哈希"
+    }
+  ]
+}

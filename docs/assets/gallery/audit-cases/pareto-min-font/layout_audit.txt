@@ -1,0 +1,8 @@
+command: python figure-craft/templates/recipes/pareto.py --profile nature --width single --lang en
+exit_code: 0
+
+版面自检：pareto
+  未发现可机械判定的版面问题。
+  [配色提示] 灰度区分：ΔL* < 10 的配对：#999999/#d55e00(9.0)，#999999/#009e73(5.5)，#0072b2/#d55e00(8.2)，#d55e00/#009e73(3.5)；灰度打印需线型或标记冗余
+  [配色提示] 背景对比度：对 #FFFFFF 低于 3:1：#999999=2.85；细线与小标记改深色或加描边
+  已写出：pareto.pdf，pareto.svg，pareto.preview.png，pareto.gray.png

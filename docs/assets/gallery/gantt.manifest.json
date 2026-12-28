@@ -1,0 +1,60 @@
+{
+  "figure": "gantt",
+  "created_utc": "2026-12-28T08:35:54+00:00",
+  "profile": "nature",
+  "figsize_mm": [
+    89.0,
+    28.48
+  ],
+  "files": [
+    {
+      "path": "gantt.pdf",
+      "bytes": 31993,
+      "sha256": "9e39512ae721a7aafc7867d9b41e6b2df603ea7f2995f99adcb00d38df65a0c9"
+    },
+    {
+      "path": "gantt.svg",
+      "bytes": 13583,
+      "sha256": "3baa82acc9a2dbb06113590238daf77512709ad32ba642ad922552f3f07e615c"
+    },
+    {
+      "path": "gantt.preview.png",
+      "bytes": 39582,
+      "sha256": "beff8d5f089e8bfdcfd65cde292b7ec2070dbf1dea9e0025602519e8672605af"
+    },
+    {
+      "path": "gantt.gray.png",
+      "bytes": 20381,
+      "sha256": "face3ab0a0de2c967100e3cd7f5724c9921298e7055070a2c1378dd2c44eca4c"
+    }
+  ],
+  "rc": {
+    "font.family": [
+      "Arial",
+      "DejaVu Sans"
+    ],
+    "font.size": 7.0,
+    "mathtext.fontset": "dejavusans",
+    "pdf.fonttype": 42,
+    "svg.fonttype": "none",
+    "lines.linewidth": 1.0,
+    "axes.linewidth": 0.5,
+    "savefig.dpi": 300.0
+  },
+  "versions": {
+    "python": "3.12.4",
+    "matplotlib": "3.11.0",
+    "numpy": "2.0.2"
+  },
+  "script": {
+    "path": "figure-craft/templates/recipes/gantt.py",
+    "sha256": "a66ff207da7b84308c048848fbd9439757a50249cf3639023dce8b71021a65d1"
+  },
+  "sources": [
+    {
+      "path": "示例数据（配方内固定随机种子生成，非真实结果）",
+      "sha256": null,
+      "note": "文件不存在或非本地路径，未计哈希"
+    }
+  ]
+}

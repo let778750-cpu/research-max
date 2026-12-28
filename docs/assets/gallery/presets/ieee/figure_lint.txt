@@ -1,0 +1,7 @@
+command: python figure-craft/scripts/figure_lint.py docs/assets/gallery/presets/ieee/convergence.pdf --profile ieee --columns single
+exit_code: 0
+
+图件自检：docs/assets/gallery/presets/ieee/convergence.pdf
+  未发现可机械判定的问题。
+  [信息] 字体清单：TimesNewRomanPSMT(Type0)
+结论：机械项通过；视觉与统计核对仍需人工完成。

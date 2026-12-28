@@ -1,0 +1,7 @@
+command: python figure-craft/templates/recipes/convergence.py --profile cn-journal --width single --lang zh --formats pdf,svg
+exit_code: 0
+
+版面自检：convergence
+  未发现可机械判定的版面问题。
+  [配色提示] 灰度区分：ΔL* < 10 的配对：#0072b2/#d55e00(8.2)，#d55e00/#009e73(3.5)；灰度打印需线型或标记冗余
+  已写出：convergence.pdf，convergence.svg，convergence.preview.png，convergence.gray.png
