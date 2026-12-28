@@ -44,6 +44,24 @@ def verify_replays(state, receipts):
     require(set(receipts) == expected, "复算回执集合不完整")
 
 
+def _delivered_tail(state, key, call):
+    """Locate the transport delimiter, even if a report quotes it verbatim."""
+    from .research_delivery import challenge
+    from .study_context import MARK
+    prompt = call["prompt"]
+    marker = "\n" + MARK + "\n"
+    if key.startswith(("focus.", "audit.")) or key == "summary":
+        # The chair and appendix reviewer get the marker after all source material.
+        body, found, _ = prompt.rpartition(marker)
+        require(found and body.strip(), "缺少独立成行的末项核对点")
+    else:
+        # Later rounds append more replies and queries. Bind to the first sealed
+        # peer report, exactly as Research.study_context does on every round.
+        body = state["lanes"][call["actor"]]["inbox"]["peer:1"]
+        require(body.strip() and "\n" + body + marker in prompt, "核对点未紧随首轮完整报告")
+    return challenge(body)
+
+
 def verify_delivery(state, key, call):
     from .study_context import render, verify
     verify(state, key, call)
@@ -57,7 +75,7 @@ def verify_delivery(state, key, call):
         require("\n" + packet + "\n" in prompt, "主持投递遗漏报告或答辩")
         tail = challenge(last)
     else:
-        tail = challenge(prompt.split("【核对点】")[0]) if rec.get("tail_checked") else ""
+        tail = _delivered_tail(state, key, call) if rec.get("tail_checked") else ""
     if tail:
         require(rec.get("tail_sha256") == digest(tail.encode()), "末项内容与送达材料不符")
     require(call["key"] == fingerprint([call["actor"], key, prompt, rec["web_requested"], tail]),

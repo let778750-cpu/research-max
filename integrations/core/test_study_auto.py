@@ -123,6 +123,28 @@ class AutomationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             study.handle(self.folder,"codex",dict(op="prompt"))
 
+    def test_marker_quoted_in_evidence(self):
+        from core.research_records import _delivered_tail, verify_delivery
+        for key in ("summary", "focus.2", "audit.summary.1"):
+            msg = {"prompt": "材料提到【核对点】一词\n【核对点】\n真正的末行\n【核对点】\n任务引述【核对点】"}
+            self.assertEqual(_delivered_tail({}, key, msg), "真正的末行")
+            with self.assertRaises(ValueError):
+                _delivered_tail({}, key, {"prompt":"无分隔行，只有【核对点】引文"})
+        report = "首答引述【核对点】\n【核对点】\n首答末行"
+        state = {"lanes":{"codex":{"inbox":{"peer:1":report}}}}
+        call = {"actor":"codex", "prompt":"前言\n" + report + "\n【核对点】\n答辩\n【核对点】\n其他"}
+        self.assertEqual(_delivered_tail(state, "codex.2.0.1", call), "首答末行")
+        call["prompt"] = call["prompt"].replace("首答末行", "换行")
+        with self.assertRaises(ValueError):
+            _delivered_tail(state, "codex.2.0.1", call)
+        self.run_job()
+        state = study.load(self.folder)
+        call = state["automatic"]["calls"]["summary"]
+        verify_delivery(state, "summary", call)
+        call["attempts"][-1]["tail_sha256"] = "0" * 64
+        with self.assertRaisesRegex(ValueError, "末项内容"):
+            verify_delivery(state, "summary", call)
+
     def test_receipt_and_json(self):
         text = "科学材料🙂" * 3000
         self.assertEqual("".join(blocks(text,4096)), text)
