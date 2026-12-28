@@ -78,6 +78,7 @@ SECRET_PATS = [
 
 MD_LINK_RE = re.compile(r"!?\[[^\]\n]*\]\(([^)\n]+)\)")
 HTML_IMG_RE = re.compile(r'<img\s+[^>]*?src\s*=\s*["\']([^"\']+)["\']', re.IGNORECASE)
+HTML_A_HREF_RE = re.compile(r'<a\s+[^>]*?href\s*=\s*["\']([^"\']+)["\']', re.IGNORECASE)
 ANCHOR_TAG_RE = re.compile(r'<a\s+(?:id|name)\s*=\s*["\']([^"\']+)["\']', re.IGNORECASE)
 
 TEXT_SUFFIXES = {
@@ -181,6 +182,7 @@ def extract_links(md: str) -> list[str]:
     clean = strip_code_blocks_and_spans(md)
     links = [m.group(1).strip() for m in MD_LINK_RE.finditer(clean)]
     links += [m.group(1).strip() for m in HTML_IMG_RE.finditer(clean)]
+    links += [m.group(1).strip() for m in HTML_A_HREF_RE.finditer(clean)]
     return links
 
 
@@ -419,8 +421,21 @@ def check_readme_parity(c: Checker) -> None:
     if not en.is_file():
         c.err("缺少完整英文 README.en.md")
         return
-    zh_links = {split_target(l)[0] for l in extract_links(zh.read_text(encoding="utf-8")) if split_target(l)[0] and not split_target(l)[0].startswith(("http://", "https://", "mailto:"))}
-    en_links = {split_target(l)[0] for l in extract_links(en.read_text(encoding="utf-8")) if split_target(l)[0] and not split_target(l)[0].startswith(("http://", "https://", "mailto:"))}
+    lang_switch_targets = {"README.md", "README.en.md"}
+
+    def link_set(p: Path) -> set[str]:
+        out = set()
+        for l in extract_links(p.read_text(encoding="utf-8")):
+            path_part = split_target(l)[0]
+            if not path_part or path_part in lang_switch_targets:
+                continue
+            if path_part.startswith(("http://", "https://", "mailto:")):
+                continue
+            out.add(path_part)
+        return out
+
+    zh_links = link_set(zh)
+    en_links = link_set(en)
     only_zh = sorted(zh_links - en_links)
     only_en = sorted(en_links - zh_links)
     if only_zh or only_en:
