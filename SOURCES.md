@@ -195,7 +195,7 @@
 
 以上各仓库均未运行其代码；本库条文为独立改写，不含其原文。
 
-**成稿去AI味对标增量（2026-11-15，本地克隆逐文件只读核对）**：源自 [lieflat-less-ai-tone](https://github.com/larashero3-dotcom/lieflat-less-ai-tone)（**CC BY-NC 4.0**，作者 shiujan；未运行其研究复现脚本）。本仓为私有科研自用属非商业范围；两份适配脚本与条文改写在文件头与本条目署名来源并标明改动。**若未来公开分发本仓库，随件保留本署名与许可证声明，NC 条款对被分发部分继续生效。**
+**成稿去AI味对标增量（2026-11-15，本地克隆逐文件只读核对）**：源自 [lieflat-less-ai-tone](https://github.com/larashero3-dotcom/lieflat-less-ai-tone)（**CC BY-NC 4.0**，作者 shiujan；未运行其研究复现脚本）。两份适配脚本与条文改写在文件头与本条目署名来源并标明改动。**本仓库自 v0.3.0 起公开分发：除这两份适配脚本外仓库主体采用 MIT License；`scripts/ai_tone_detect.py` 与 `scripts/ai_tone_report.py` 随件保留上游署名与 CC BY-NC 4.0 许可证声明（协议全文见根目录 `LICENSES/` 与 `NOTICE`），NC 条款仅对这两份脚本及其改编版继续生效（CC BY-NC 4.0 无 SA 条款，不传导至周边 MIT 文件）。**
 
 | 采纳 | 边界与反例 |
 |---|---|

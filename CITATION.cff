@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+title: "research-max: Evidence-first Agent Skills for Scientific Research"
+message: "If you use this software in your research, please cite it using the metadata below."
+type: software
+authors:
+  - family-names: "Huang-Yi"
+    alias: "let778750-cpu"
+version: "0.3.0"
+date-released: "2026-12-28"
+license: MIT
+repository-code: "https://github.com/let778750-cpu/research-max"
+url: "https://github.com/let778750-cpu/research-max"
+keywords:
+  - agent-skills
+  - scientific-research
+  - research-methodology
+  - academic-writing
+  - scientific-visualization
+  - multi-model-peer-review
+abstract: "A collection of seven self-contained, evidence-first Agent Skills covering topic and literature verification, research execution gates, paper and thesis writing, scientific figure craft, report and slide writing, evidence-anchored reporting, and effort guard, together with offline lint tools, workspace pairing templates, and optional bridges for isolated cross-model research and anonymous peer review."

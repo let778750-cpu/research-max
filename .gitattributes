@@ -1,0 +1,11 @@
+# Keep text files LF on checkout/commit so byte-bound SHA256 evidence hashes stay stable.
+* text=auto eol=lf
+
+# Explicit binary types: never apply line-ending conversion.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.pdf binary
+*.zip binary

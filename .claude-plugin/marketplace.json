@@ -1,0 +1,29 @@
+{
+  "name": "research-max",
+  "owner": {
+    "name": "Huang-Yi",
+    "url": "https://github.com/let778750-cpu"
+  },
+  "metadata": {
+    "description": "Evidence-first research skills and offline checks for AI agents (7 self-contained skills, base pairing templates, and optional multi-model isolated review).",
+    "version": "0.3.0"
+  },
+  "plugins": [
+    {
+      "name": "research-max",
+      "source": "./",
+      "description": "7 self-contained evidence-first research skills with offline linters, base pairing templates, and optional cross-model isolated review.",
+      "version": "0.3.0",
+      "license": "MIT",
+      "skills": [
+        "./research-topic",
+        "./research-execution",
+        "./paper-writing",
+        "./figure-craft",
+        "./report-writing",
+        "./turn-report",
+        "./effort-guard"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "name": "research-max",
+  "version": "0.3.0",
+  "description": "Evidence-first research skills for AI agents: literature verification, experiment gates, paper writing & de-AI-tone checks, journal figures, reports, evidence-anchored reporting, effort guard, and optional multi-model isolated review.",
+  "author": {
+    "name": "Huang-Yi",
+    "url": "https://github.com/let778750-cpu"
+  },
+  "homepage": "https://github.com/let778750-cpu/research-max",
+  "repository": "https://github.com/let778750-cpu/research-max",
+  "license": "MIT",
+  "skills": [
+    "./research-topic",
+    "./research-execution",
+    "./paper-writing",
+    "./figure-craft",
+    "./report-writing",
+    "./turn-report",
+    "./effort-guard"
+  ],
+  "keywords": [
+    "agent-skills",
+    "research",
+    "scientific-research",
+    "academic-writing",
+    "literature-review",
+    "peer-review",
+    "scientific-visualization",
+    "paper-writing"
+  ]
+}

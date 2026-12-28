@@ -1,0 +1,53 @@
+research-max — License Scope & Attribution Notice
+==================================================
+
+English
+-------
+Except as expressly stated below, the research-max repository (skills,
+templates, references, offline tools, integrations, and documentation) is
+licensed under the MIT License (see the file `LICENSE`).
+
+Third-party adapted components (NOT covered by MIT):
+The following two files in `paper-writing` are adapted from the upstream project
+`lieflat-less-ai-tone`:
+
+  - `paper-writing/scripts/ai_tone_detect.py` (adapted from upstream `detect.py`)
+  - `paper-writing/scripts/ai_tone_report.py` (adapted from upstream `report.py`)
+
+  Upstream project : https://github.com/larashero3-dotcom/lieflat-less-ai-tone
+  Upstream author  : shiujan
+  Upstream license : Creative Commons Attribution-NonCommercial 4.0 International
+                     (CC BY-NC 4.0)
+  License text     : `LICENSES/CC-BY-NC-4.0.txt`
+                     (or https://creativecommons.org/licenses/by-nc/4.0/legalcode)
+
+Summary of local changes (also recorded in the file headers and `SOURCES.md`):
+  - Regular expressions, numeric thresholds, and human reference values are
+    retained from the upstream scripts.
+  - Added academic-prose exclusions (list items, tables, block quotes, reference
+    entries, captions, and standalone formula lines are not counted; inline
+    math is stripped before matching).
+  - Suggestion text points to this repository's `paper-writing` W9/WC entries.
+  - Added `--candidates` semantic-candidate extraction interface and report
+    formatting extensions for the paper-writing review workflow.
+
+Terms that apply to these two files when reused or redistributed:
+  1. Attribution: retain the original author attribution (shiujan, upstream
+     repository URL) and indicate that changes were made.
+  2. NonCommercial: these two files and adaptations of them may NOT be used for
+     commercial purposes under CC BY-NC 4.0.
+  3. The surrounding original files in this repository remain MIT-licensed;
+     combining them with these two scripts does not change the license of the
+     surrounding files. CC BY-NC 4.0 has no ShareAlike condition.
+
+简体中文
+--------
+除下列明确列出的例外外，research-max 仓库的技能、模板、参考细则、离线工具、
+集成组件与文档均采用 MIT 许可证（见 `LICENSE`）。
+
+`paper-writing/scripts/ai_tone_detect.py` 与 `paper-writing/scripts/ai_tone_report.py`
+两份脚本改编自上游项目 `lieflat-less-ai-tone`（作者 shiujan，许可证 **CC BY-NC 4.0**，
+https://github.com/larashero3-dotcom/lieflat-less-ai-tone ），这两份文件及其改编版继续适用
+CC BY-NC 4.0：**再分发或复用时须保留上游署名、标明改动，且仅限非商业用途**。
+其余本仓库原创文件保持 MIT 许可，不因与上述脚本组合而改变许可性质（CC BY-NC 4.0
+不含相同方式共享 SA 条款）。协议全文见 `LICENSES/CC-BY-NC-4.0.txt`。
