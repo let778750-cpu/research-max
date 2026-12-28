@@ -12,7 +12,8 @@
    模板文件（templates/ 目录内或 *.template.md，及 project-agents 模板）只查私有路径、不查占位目标链接，并打印跳过计数。
 5. 私有绝对路径、私有仓库/目录名、个人用户目录、常见密钥格式扫描（覆盖 md/py/json/txt/svg/yml/yaml/cff/notice 等文本）。
 6. .claude-plugin/plugin.json 与 marketplace.json 的 skills 列表完整覆盖七项技能且路径存在。
-7. README.md 与 README.en.md 的相对链接目标集合、图片路径集合完全一致（保证中英同构）。
+7. README.md 与 README.en.md 的相对链接目标、图片路径（含 <source srcset>）集合完全一致（保证中英同构）；
+   extract_links 亦覆盖参考式链接定义与 <picture> srcset，所有 Markdown/HTML/参考式本地链接均检查目标与锚点。
 8. base-template/ 不是第八个技能（无 SKILL.md），模板保留占位符未填真实项目数据。
 9. 根 LICENSE（MIT）、NOTICE（CC BY-NC 4.0 例外）、LICENSES/、CITATION.cff 齐备；画廊 manifest 中所有文件 SHA-256 与副本一致。
 
@@ -78,7 +79,11 @@ SECRET_PATS = [
 
 MD_LINK_RE = re.compile(r"!?\[[^\]\n]*\]\(([^)\n]+)\)")
 HTML_IMG_RE = re.compile(r'<img\s+[^>]*?src\s*=\s*["\']([^"\']+)["\']', re.IGNORECASE)
+HTML_SRCSET_RE = re.compile(r'<source\s+[^>]*?srcset\s*=\s*["\']([^"\']+)["\']', re.IGNORECASE)
 HTML_A_HREF_RE = re.compile(r'<a\s+[^>]*?href\s*=\s*["\']([^"\']+)["\']', re.IGNORECASE)
+REF_DEF_RE = re.compile(r"^\s{0,3}\[([^\]\n]+)\]:\s*(<[^>\n]+>|\S+)", re.MULTILINE)
+REF_USE_ADJ_RE = re.compile(r"\]\[([^\]\n]*)\]")
+REF_USE_COLLAPSED_RE = re.compile(r"!?\[([^\]\n]+)\]\[\]")
 ANCHOR_TAG_RE = re.compile(r'<a\s+(?:id|name)\s*=\s*["\']([^"\']+)["\']', re.IGNORECASE)
 
 TEXT_SUFFIXES = {
@@ -183,6 +188,25 @@ def extract_links(md: str) -> list[str]:
     links = [m.group(1).strip() for m in MD_LINK_RE.finditer(clean)]
     links += [m.group(1).strip() for m in HTML_IMG_RE.finditer(clean)]
     links += [m.group(1).strip() for m in HTML_A_HREF_RE.finditer(clean)]
+    # <picture><source srcset="..."> 深浅色图（srcset 支持逗号分隔候选，逐个检查）
+    for m in HTML_SRCSET_RE.finditer(clean):
+        for candidate in m.group(1).split(","):
+            candidate = candidate.strip().split()[0] if candidate.strip() else ""
+            if candidate:
+                links.append(candidate)
+    # 参考式链接：只解析文中真实定义过的标签（避免把代码下标 x[i] 误当引用）
+    defs: dict[str, str] = {}
+    for m in REF_DEF_RE.finditer(clean):
+        key = m.group(1).strip().lower()
+        raw_target = m.group(2).strip()
+        if raw_target.startswith("<") and raw_target.endswith(">"):
+            raw_target = raw_target[1:-1]
+        defs.setdefault(key, raw_target)
+    used_keys = [m.group(1).strip().lower() for m in REF_USE_ADJ_RE.finditer(clean)]
+    used_keys += [m.group(1).strip().lower() for m in REF_USE_COLLAPSED_RE.finditer(clean)]
+    for key in used_keys:
+        if key in defs:
+            links.append(defs[key])
     return links
 
 

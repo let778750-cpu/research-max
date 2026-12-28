@@ -2,6 +2,17 @@
 
 本文件记录迁移、实施验证、测试计数与哈希快照等**过程史**；规则来源与边界见 [SOURCES.md](SOURCES.md)，规则正文见各技能 `references/`。过程记录只描述当时版本，不构成现行验收依据；现有回归以随附测试重新运行为准。
 
+## 2026-12-28 仓库主页视觉与信息架构升级
+
+- **范围说明**：本次仅升级仓库主页（`README.md`、`README.en.md`）与可复现视觉资产，面向公开访问者改善首屏可读性、视觉辨识度与快速跳转效率；**不移动 `v0.3.0` 标签、不推送历史旧标签、不打新 tag**。七项技能的 `SKILL.md` 正文与 `references/` 规则**未改**，全部 Python 离线工具源码与单元测试**未改**（测试总数仍为 10 套件 303 项；`check_docs.py` 为脚本化文档自检，不在那 10 个 unittest 套件内）。CI 工作流文件仅把 Windows 任务显示名从旧称 `9 suites + base-template` 更正为实际的 `10 suites`，运行逻辑与权限未变。
+- **版式参考与 GitHub 渲染边界**：查阅了 `lobehub/lobe-chat`、`infiniflow/ragflow`、`HKUDS/LightRAG` 等公开仓库 README 排版：借鉴了参考式徽章分组的视觉秩序、`<details>`/`<kbd>` 折叠目录、`<sub>` 眉题 + 标题、`<table>` 多列卡片、`#readme-top` 与背部回到顶部锚点、语言切换胶囊徽章、统一 `for-the-badge` 徽章栏以及 GitHub 原生 `> [!NOTE]/[!TIP]/[!IMPORTANT]/[!WARNING]` 提示框。实测与规范确认 GitHub sanitizer 会剥除 `<div>` 上的 `background`/`linear-gradient`/`border-radius` 等 CSS 样式（如部分仓库用 `<div style="background:linear-gradient(...)">` 制作的横幅在 GitHub 实际不显示渐变），因此所有渐变、网格、圆角、卡片底色与光效均内嵌在自包含 SVG 内部渲染，外层只用 GitHub 支持的原生 HTML 属性（`align`、`width`、`valign`、`colspan`、`srcset`、`media` 等）。
+- **视觉资产一键脚本化生成（`scripts/build_visuals.py`）**：
+  - `docs/assets/banner.svg`（浅色）与新增的 `docs/assets/banner-dark.svg`（深色）双主题首屏横幅（1280×336），配右侧“证据流水线”四卡矢量插画（D8 全文核验 → G0–G9 关卡 → SHA-256 封存互审 → `accepted:false` 证据交付），在 README 中通过 `<picture><source media="(prefers-color-scheme: dark)" srcset=...>` 随系统主题自动切换；
+  - 新增 `docs/assets/peer-review-flow.svg`（1280×560）：中性供件 → 独立作答封存 → 匿名原文互审 → 核对与补件 → 归档与裁定五步流程图，底部绿/黄双栏标明“保管程序负责核对什么”与“永远留给研究者判断什么”；
+  - 新增 `docs/assets/before-after-reply.svg`（1280×560）：生成脚本每次运行时**真实调用** `turn-report/scripts/reply_lint.py --stdin --json` 分别跑 `turn-report/scripts/test_reply_lint.py` 中的 `HEDGED_SAMPLE` 与 `GOOD_SAMPLE`（断言退出码分别为 2 与 0），用真实 JSON 的 `stats.anchors`（0 vs 23）、`density_per_kcjk`（0.0 vs 87.8）、`TR2.hits` 条数（5 vs 0）及 `TR4` 消息解析的模板化表达种数（4 种）绘制对比卡，附真实原文摘录与规则判定消息；
+  - `docs/assets/social-preview.png`（1280×640）同步刷新为同风格网格与 `accepted: false` 标签；所有新 SVG 均经本机 Chrome headless 渲染为 PNG 并逐张人工目检（期间修复了 SVG 默认 `objectBoundingBox` 渐变在零宽度竖直线段上不渲染导致时间轴连线不可见的问题，以及摘录项目符号拼接问题），全部防文字重叠断言与私有路径断言通过。
+- **文档自检脚本扩展（`scripts/check_docs.py`）**：`extract_links` 新增解析 `<source ... srcset="...">`（支持逗号分隔候选，纳入目标存在性、锚点与私有路径检查及中英 README 相对资源集合对等）与参考式链接（仅解析文中真实定义过的参考标签 `[ref]: target`，避免把 `x[i]` 代码下标误判为引用）；非模板 Markdown 链接计数随之覆盖更多真实目标。文档自检结果：私有路径/私仓名/密钥扫描零命中、技能 frontmatter 与隔离检查通过、插件清单一致、画廊 11 份 manifest 与 44 个文件 SHA-256 核验通过、中英 README 相对链接与图片资源集合完全一致。
+
 ## 2026-12-28 公开展示、基座搭配模板与 v0.3.0 发布
 
 - **版本与推送范围**：将本机此前未推送的 R18–R25（Codex / Kimi Code / Antigravity 桥接与多模型独立研究、匿名互审保管程序、`offline_study.py`、跨 Harness 桥接、GitHub 记录模块、R25 `project-agents/AGENTS.md` 等）连同公开展示升级一并发布至 `origin/main`，标记版本 `v0.3.0`。不 rebase、不 force-push，不推送本地历史遗留旧标签 `v0.1.0`/`v0.2.0`。

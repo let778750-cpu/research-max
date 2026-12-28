@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="560" viewBox="0 0 1280 560" role="img" aria-label="Multi-model anonymous peer review flow and authority boundaries">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#94A3B8"/></marker></defs>
+<rect x="1" y="1" width="1278" height="558" rx="20" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="2"/>
+<text x="48" y="44" font-family="'Cascadia Code','JetBrains Mono',Consolas,'Courier New',monospace" font-size="12.5" font-weight="700" fill="#2563EB" letter-spacing="1.6">MULTI-MODEL PEER REVIEW · SEALED CUSTODY PIPELINE</text>
+<text x="48" y="84" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="28" font-weight="800" fill="#0F172A">先独立成案封存，再交换完整匿名原文互审</text>
+<text x="48" y="112" font-family="'Segoe UI','Helvetica Neue',Arial,'PingFang SC','Microsoft YaHei',sans-serif" font-size="14.5" fill="#64748B">Independent drafts sealed before review; custody guarantees process integrity — never scientific acceptance.</text>
+<rect x="49.0" y="132" width="210" height="248" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.4"/>
+<rect x="49.0" y="132" width="210" height="5" rx="2.5" fill="#2563EB"/>
+<circle cx="77.0" cy="163" r="14" fill="#2563EB"/>
+<text x="77.0" y="168" text-anchor="middle" font-family="'Cascadia Code','JetBrains Mono',Consolas,'Courier New',monospace" font-size="14" font-weight="700" fill="#FFFFFF">1</text>
+<text x="243.0" y="167" text-anchor="end" font-family="'Cascadia Code','JetBrains Mono',Consolas,'Courier New',monospace" font-size="10.5" font-weight="600" fill="#94A3B8" letter-spacing="1">INPUT</text>
+<circle cx="154.0" cy="220" r="26" fill="#EFF6FF"/>
+<g stroke="#2563EB" stroke-width="2.02" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="145.0" y="208.8" width="17.9" height="22.4" rx="2.8"/><line x1="149.5" y1="215.5" x2="158.5" y2="215.5"/><line x1="149.5" y1="220.0" x2="158.5" y2="220.0"/><line x1="149.5" y1="224.5" x2="156.2" y2="224.5"/></g>
+<text x="154.0" y="280" text-anchor="middle" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="18" font-weight="700" fill="#0F172A">中性供件</text>
+<text x="154.0" y="310" text-anchor="middle" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="13" fill="#475569">同一批获准原件</text>
+<text x="154.0" y="331" text-anchor="middle" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="13" fill="#475569">剥离笔记与批注</text>
+<rect x="102.0" y="345" width="104.0" height="24" rx="12" fill="#EFF6FF"/>
+<text x="154.0" y="361" text-anchor="middle" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="700" fill="#2563EB">D8 缺件暂停</text>
+<line x1="265.0" y1="250" x2="284.0" y2="250" stroke="#94A3B8" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="292.0" y="132" width="210" height="248" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.4"/>
+<rect x="292.0" y="132" width="210" height="5" rx="2.5" fill="#4F46E5"/>
+<circle cx="320.0" cy="163" r="14" fill="#4F46E5"/>
+<text x="320.0" y="168" text-anchor="middle" font-family="'Cascadia Code','JetBrains Mono',Consolas,'Courier New',monospace" font-size="14" font-weight="700" fill="#FFFFFF">2</text>
+<text x="486.0" y="167" text-anchor="end" font-family="'Cascadia Code','JetBrains Mono',Consolas,'Courier New',monospace" font-size="10.5" font-weight="600" fill="#94A3B8" letter-spacing="1">SEAL</text>
+<circle cx="397.0" cy="220" r="26" fill="#EEF2FF"/>
+<g stroke="#4F46E5" stroke-width="2.02" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="388.0" y="218.9" width="17.9" height="12.3" rx="2.8"/><path d="M 391.4 218.9 V 214.4 A 5.6 5.6 0 0 1 402.6 214.4 V 218.9"/><circle cx="397.0" cy="224.5" r="1.5" fill="#4F46E5" stroke="none"/></g>
+<text x="397.0" y="280" text-anchor="middle" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="18" font-weight="700" fill="#0F172A">独立作答封存</text>
+<text x="397.0" y="310" text-anchor="middle" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="13" fill="#475569">各自独立成案</text>
+<text x="397.0" y="331" text-anchor="middle" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="13" fill="#475569">首答互不可见</text>
+<rect x="341.8" y="345" width="110.5" height="24" rx="12" fill="#EEF2FF"/>
+<text x="397.0" y="361" text-anchor="middle" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="700" fill="#4F46E5">SHA-256 绑定</text>
+<line x1="508.0" y1="250" x2="527.0" y2="250" stroke="#94A3B8" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="535.0" y="132" width="210" height="248" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.4"/>
+<rect x="535.0" y="132" width="210" height="5" rx="2.5" fill="#7C3AED"/>
+<circle cx="563.0" cy="163" r="14" fill="#7C3AED"/>
+<text x="563.0" y="168" text-anchor="middle" font-family="'Cascadia Code','JetBrains Mono',Consolas,'Courier New',monospace" font-size="14" font-weight="700" fill="#FFFFFF">3</text>
+<text x="729.0" y="167" text-anchor="end" font-family="'Cascadia Code','JetBrains Mono',Consolas,'Courier New',monospace" font-size="10.5" font-weight="600" fill="#94A3B8" letter-spacing="1">REVIEW</text>
+<circle cx="640.0" cy="220" r="26" fill="#F5F3FF"/>
+<g stroke="#7C3AED" stroke-width="2.02" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M 628.8 214.4 A 10.1 10.1 0 0 1 649.0 213.3"/><polyline points="644.5,208.8 649.5,213.3 644.5,217.8"/><path d="M 651.2 225.6 A 10.1 10.1 0 0 1 631.0 226.7"/><polyline points="635.5,231.2 630.5,226.7 635.5,222.2"/></g>
+<text x="640.0" y="280" text-anchor="middle" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="18" font-weight="700" fill="#0F172A">匿名原文互审</text>
+<text x="640.0" y="310" text-anchor="middle" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="13" fill="#475569">交换完整匿名报告</text>
+<text x="640.0" y="331" text-anchor="middle" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="13" fill="#475569">按场次多轮答辩</text>
+<rect x="588.0" y="345" width="104.0" height="24" rx="12" fill="#F5F3FF"/>
+<text x="640.0" y="361" text-anchor="middle" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="700" fill="#7C3AED">匿名编号一致</text>
+<line x1="751.0" y1="250" x2="770.0" y2="250" stroke="#94A3B8" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="778.0" y="132" width="210" height="248" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.4"/>
+<rect x="778.0" y="132" width="210" height="5" rx="2.5" fill="#0891B2"/>
+<circle cx="806.0" cy="163" r="14" fill="#0891B2"/>
+<text x="806.0" y="168" text-anchor="middle" font-family="'Cascadia Code','JetBrains Mono',Consolas,'Courier New',monospace" font-size="14" font-weight="700" fill="#FFFFFF">4</text>
+<text x="972.0" y="167" text-anchor="end" font-family="'Cascadia Code','JetBrains Mono',Consolas,'Courier New',monospace" font-size="10.5" font-weight="600" fill="#94A3B8" letter-spacing="1">VERIFY</text>
+<circle cx="883.0" cy="220" r="26" fill="#ECFEFF"/>
+<g stroke="#0891B2" stroke-width="2.02" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="883.0" cy="220.0" r="11.8"/><polyline points="878.0,220.0 881.7,223.8 888.4,216.2"/></g>
+<text x="883.0" y="280" text-anchor="middle" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="18" font-weight="700" fill="#0F172A">核对与补件</text>
+<text x="883.0" y="310" text-anchor="middle" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="13" fill="#475569">逐段收件码校验</text>
+<text x="883.0" y="331" text-anchor="middle" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="13" fill="#475569">补件缺口可追踪</text>
+<rect x="831.0" y="345" width="104.0" height="24" rx="12" fill="#ECFEFF"/>
+<text x="883.0" y="361" text-anchor="middle" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="700" fill="#0891B2">保留失败记录</text>
+<line x1="994.0" y1="250" x2="1013.0" y2="250" stroke="#94A3B8" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="1021.0" y="132" width="210" height="248" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.4"/>
+<rect x="1021.0" y="132" width="210" height="5" rx="2.5" fill="#059669"/>
+<circle cx="1049.0" cy="163" r="14" fill="#059669"/>
+<text x="1049.0" y="168" text-anchor="middle" font-family="'Cascadia Code','JetBrains Mono',Consolas,'Courier New',monospace" font-size="14" font-weight="700" fill="#FFFFFF">5</text>
+<text x="1215.0" y="167" text-anchor="end" font-family="'Cascadia Code','JetBrains Mono',Consolas,'Courier New',monospace" font-size="10.5" font-weight="600" fill="#94A3B8" letter-spacing="1">ARCHIVE</text>
+<circle cx="1126.0" cy="220" r="26" fill="#ECFDF5"/>
+<g stroke="#059669" stroke-width="2.02" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="1126.0" y1="208.8" x2="1126.0" y2="230.1"/><line x1="1114.8" y1="214.4" x2="1137.2" y2="214.4"/><line x1="1119.3" y1="230.1" x2="1132.7" y2="230.1"/><path d="M 1111.4 223.4 L 1114.8 214.4 L 1118.2 223.4 Z"/><path d="M 1133.8 223.4 L 1137.2 214.4 L 1140.6 223.4 Z"/></g>
+<text x="1126.0" y="280" text-anchor="middle" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="18" font-weight="700" fill="#0F172A">归档与裁定</text>
+<text x="1126.0" y="310" text-anchor="middle" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="13" fill="#475569">归档包逐项复算</text>
+<text x="1126.0" y="331" text-anchor="middle" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="13" fill="#475569">integrity: ok</text>
+<rect x="1057.2" y="345" width="137.6" height="24" rx="12" fill="#FEF2F2"/>
+<text x="1126.0" y="361" text-anchor="middle" font-family="'Cascadia Code','JetBrains Mono',Consolas,'Courier New',monospace" font-size="12" font-weight="700" fill="#DC2626">accepted: false</text>
+<rect x="48" y="404" width="574" height="118" rx="14" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1.5"/>
+<circle cx="88" cy="440" r="20" fill="#D1FAE5"/>
+<g stroke="#059669" stroke-width="1.89" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="88.0" cy="440.0" r="11.0"/><polyline points="83.3,440.0 86.7,443.6 93.0,436.4"/></g>
+<text x="120" y="446" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="17" font-weight="700" fill="#065F46">保管程序负责核对（可离线机械验证）</text>
+<text x="70" y="482" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="13.5" fill="#065F46">材料版本与 SHA-256 绑定 · 逐段收件码 · 互审轮次核对</text>
+<text x="70" y="504" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="13.5" fill="#065F46">末项定位与哈希复算 · 完整匿名原件核对 · 保留失败尝试</text>
+<rect x="658" y="404" width="574" height="118" rx="14" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.5"/>
+<circle cx="698" cy="440" r="20" fill="#FEF3C7"/>
+<g stroke="#B45309" stroke-width="1.80" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="698.0" y1="430.0" x2="698.0" y2="449.0"/><line x1="688.0" y1="435.0" x2="708.0" y2="435.0"/><line x1="692.0" y1="449.0" x2="704.0" y2="449.0"/><path d="M 685.0 443.0 L 688.0 435.0 L 691.0 443.0 Z"/><path d="M 705.0 443.0 L 708.0 435.0 L 711.0 443.0 Z"/></g>
+<text x="730" y="446" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="17" font-weight="700" fill="#92400E">永远留给研究者判断（程序不越权）</text>
+<text x="680" y="482" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="13.5" fill="#92400E">不替你判断实验设计是否合理、因果是否成立、创新是否足够</text>
+<text x="680" y="504" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="13.5" font-weight="600" fill="#92400E">归档核验全绿也照样返回 accepted: false — 接不接受由人决定</text>
+</svg>

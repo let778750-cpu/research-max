@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="560" viewBox="0 0 1280 560" role="img" aria-label="Real before and after reply_lint comparison">
+<rect x="1" y="1" width="1278" height="558" rx="20" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="2"/>
+<text x="44" y="44" font-family="'Cascadia Code','JetBrains Mono',Consolas,'Courier New',monospace" font-size="12.5" font-weight="700" fill="#2563EB" letter-spacing="1.6">LIVE OFFLINE SELF-CHECK · python reply_lint.py --stdin --json</text>
+<text x="44" y="84" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="28" font-weight="800" fill="#0F172A">同一段交付：免责套话堆砌 vs 结论先行与证据锚点</text>
+<text x="44" y="112" font-family="'Segoe UI','Helvetica Neue',Arial,'PingFang SC','Microsoft YaHei',sans-serif" font-size="14.5" fill="#64748B">Computed from real reply_lint runs on turn-report self-test fixtures every time build_visuals.py runs.</text>
+<rect x="40" y="134" width="588" height="386" rx="16" fill="#FEF2F2" stroke="#FECACA" stroke-width="1.6"/>
+<rect x="60" y="152" width="224" height="32" rx="16" fill="#DC2626"/>
+<text x="172" y="173" text-anchor="middle" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="13.5" font-weight="700" fill="#FFFFFF">BEFORE · 套话与免责堆砌</text>
+<text x="608" y="174" text-anchor="end" font-family="'Cascadia Code','JetBrains Mono',Consolas,'Courier New',monospace" font-size="15" font-weight="700" fill="#DC2626">exit code: 2</text>
+<rect x="60" y="198" width="548" height="138" rx="10" fill="#FFFFFF" stroke="#FECACA" stroke-width="1"/>
+<text x="72" y="220" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="11" font-weight="600" fill="#94A3B8">真实测试样本 HEDGED_SAMPLE 摘录</text>
+<text x="72" y="243" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="13" fill="#334155">我理解你的问题。你遇到的并不是完成任务的技术能力不足，而是报告组织时的表达方</text>
+<text x="72" y="262" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="13" fill="#334155">式问题。</text>
+<text x="72" y="281" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="13" fill="#334155">需要注意的是，这一判断在一定程度上依赖于若干假设，不能完全排除其他解释，可能</text>
+<text x="72" y="300" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="13" fill="#334155">存在偏差。综上所述，建议进一步核实相关情况。以上仅供参考，希望能帮到你，如有</text>
+<text x="72" y="319" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="13" fill="#334155">需要我可以继续分析。</text>
+<rect x="60" y="352" width="174" height="92" rx="10" fill="#FFFFFF" stroke="#FECACA" stroke-width="1.2"/>
+<text x="147.0" y="398" text-anchor="middle" font-family="'Cascadia Code','JetBrains Mono',Consolas,'Courier New',monospace" font-size="32" font-weight="800" fill="#DC2626">0</text>
+<text x="147.0" y="427" text-anchor="middle" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12.5" font-weight="600" fill="#475569">证据锚点（处）</text>
+<rect x="247" y="352" width="174" height="92" rx="10" fill="#FFFFFF" stroke="#FECACA" stroke-width="1.2"/>
+<text x="334.0" y="398" text-anchor="middle" font-family="'Cascadia Code','JetBrains Mono',Consolas,'Courier New',monospace" font-size="32" font-weight="800" fill="#DC2626">5</text>
+<text x="334.0" y="427" text-anchor="middle" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12.5" font-weight="600" fill="#475569">边界段外免责（处）</text>
+<rect x="434" y="352" width="174" height="92" rx="10" fill="#FFFFFF" stroke="#FECACA" stroke-width="1.2"/>
+<text x="521.0" y="398" text-anchor="middle" font-family="'Cascadia Code','JetBrains Mono',Consolas,'Courier New',monospace" font-size="32" font-weight="800" fill="#DC2626">4</text>
+<text x="521.0" y="427" text-anchor="middle" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12.5" font-weight="600" fill="#475569">模板化表达（种）</text>
+<text x="62" y="474" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="600" fill="#DC2626">[TR2 fail] 边界段外免责 5 处，应合并进边界段</text>
+<text x="62" y="498" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="600" fill="#DC2626">[TR4 fail] 模板化表达 4 种：如有需要、希望能帮到你、我理解你的、综上所述</text>
+<rect x="652" y="134" width="588" height="386" rx="16" fill="#F0FDF4" stroke="#BBF7D0" stroke-width="1.6"/>
+<rect x="672" y="152" width="224" height="32" rx="16" fill="#16A34A"/>
+<text x="784" y="173" text-anchor="middle" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="13.5" font-weight="700" fill="#FFFFFF">AFTER · 结论先行 + 证据锚点</text>
+<text x="1220" y="174" text-anchor="end" font-family="'Cascadia Code','JetBrains Mono',Consolas,'Courier New',monospace" font-size="15" font-weight="700" fill="#16A34A">exit code: 0</text>
+<rect x="672" y="198" width="548" height="138" rx="10" fill="#FFFFFF" stroke="#BBF7D0" stroke-width="1"/>
+<text x="684" y="220" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="11" font-weight="600" fill="#94A3B8">真实测试样本 GOOD_SAMPLE 摘录</text>
+<text x="684" y="243" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="13" fill="#334155">结论：这批报告只回答一个问题——&quot;先把计算排满、再安排回传&quot;会亏多少。同一批</text>
+<text x="684" y="262" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="13" fill="#334155">72 个作业、总权重 440 分，顺序拿 160 分，联合拿 256 分。</text>
+<text x="684" y="281" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="13" fill="#334155">亏的原因可数：顺序跑了 43 个作业，只有 22 个按期把结果传回，21 个白跑还占</text>
+<text x="684" y="300" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="13" fill="#334155">时段（results/summary.json）。</text>
+<rect x="672" y="352" width="174" height="92" rx="10" fill="#FFFFFF" stroke="#BBF7D0" stroke-width="1.2"/>
+<text x="759.0" y="398" text-anchor="middle" font-family="'Cascadia Code','JetBrains Mono',Consolas,'Courier New',monospace" font-size="32" font-weight="800" fill="#16A34A">23</text>
+<text x="759.0" y="427" text-anchor="middle" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12.5" font-weight="600" fill="#475569">证据锚点（处）</text>
+<rect x="859" y="352" width="174" height="92" rx="10" fill="#FFFFFF" stroke="#BBF7D0" stroke-width="1.2"/>
+<text x="946.0" y="398" text-anchor="middle" font-family="'Cascadia Code','JetBrains Mono',Consolas,'Courier New',monospace" font-size="32" font-weight="800" fill="#16A34A">87.8</text>
+<text x="946.0" y="427" text-anchor="middle" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12.5" font-weight="600" fill="#475569">每千字锚点密度</text>
+<rect x="1046" y="352" width="174" height="92" rx="10" fill="#FFFFFF" stroke="#BBF7D0" stroke-width="1.2"/>
+<text x="1133.0" y="398" text-anchor="middle" font-family="'Cascadia Code','JetBrains Mono',Consolas,'Courier New',monospace" font-size="32" font-weight="800" fill="#16A34A">0</text>
+<text x="1133.0" y="427" text-anchor="middle" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12.5" font-weight="600" fill="#475569">边界段外免责（处）</text>
+<text x="674" y="474" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="600" fill="#16A34A">[TR2 pass] 边界段外免责 0 处</text>
+<text x="674" y="498" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="600" fill="#16A34A">[TR5 pass] 每千字锚点 87.8 处，共 23 处</text>
+</svg>

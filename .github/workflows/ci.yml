@@ -47,7 +47,7 @@ jobs:
         run: git diff --check
 
   offline-tests-windows:
-    name: Offline unit tests (Windows, 9 suites + base-template)
+    name: Offline unit tests (Windows, 10 suites)
     runs-on: windows-latest
     timeout-minutes: 30
     env:

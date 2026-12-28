@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""build_visuals.py — 离线生成 README 视觉资产（Banner、架构图、真实终端演示卡、社交预览图）。
+"""build_visuals.py — 离线生成 README 视觉资产（深浅主题 Banner、架构图、互审流程图、Before/After 实测对比卡、真实终端演示卡、社交预览图）。
 
 - 所有 SVG 均为自包含矢量图（无外链图片、无外部字体下载），可直接通过 <img> 引用在 GitHub 展示。
 - 终端演示卡的所有命令都在本机临时沙盒里真实执行并捕获输出（真实路径传给子进程，仅展示文本替换为 <scratch>）；
@@ -262,57 +262,179 @@ def svg_escape(t: str) -> str:
     return escape(t, {'"': "&quot;"})
 
 
+def est_width(text: str, font_size: float, mono: bool = False) -> float:
+    """保守估算文本像素宽（用于胶囊尺寸计算，偏大一点保证内边距充足）。"""
+    if mono:
+        return len(text) * font_size * 0.64
+    return sum(font_size * (0.62 if ord(ch) < 128 else 1.04) for ch in text)
+
+
+def wrap_safe(text: str, max_px: float, font_size: float) -> list[str]:
+    """按偏保守字宽换行，保证换行后不超出容器宽度。"""
+    return wrap_by_px(text, max_px, font_size * 0.6, font_size * 1.02)
+
+
+def icon_svg(kind: str, cx: float, cy: float, color: str, scale: float = 1.0) -> str:
+    """纯几何线性小图标（不依赖 emoji 字体，跨平台渲染一致），以 (cx, cy) 为中心。"""
+    s = scale
+    stroke = f'stroke="{color}" stroke-width="{1.8 * s:.2f}" fill="none" stroke-linecap="round" stroke-linejoin="round"'
+    if kind == "doc":
+        return (
+            f'<g {stroke}>'
+            f'<rect x="{cx - 8*s:.1f}" y="{cy - 10*s:.1f}" width="{16*s:.1f}" height="{20*s:.1f}" rx="{2.5*s:.1f}"/>'
+            f'<line x1="{cx - 4*s:.1f}" y1="{cy - 4*s:.1f}" x2="{cx + 4*s:.1f}" y2="{cy - 4*s:.1f}"/>'
+            f'<line x1="{cx - 4*s:.1f}" y1="{cy:.1f}" x2="{cx + 4*s:.1f}" y2="{cy:.1f}"/>'
+            f'<line x1="{cx - 4*s:.1f}" y1="{cy + 4*s:.1f}" x2="{cx + 2*s:.1f}" y2="{cy + 4*s:.1f}"/>'
+            f'</g>'
+        )
+    if kind == "shield":
+        return (
+            f'<g {stroke}>'
+            f'<path d="M {cx:.1f} {cy - 11*s:.1f} L {cx + 9*s:.1f} {cy - 7*s:.1f} V {cy + 1*s:.1f} C {cx + 9*s:.1f} {cy + 7*s:.1f}, {cx + 4*s:.1f} {cy + 10*s:.1f}, {cx:.1f} {cy + 11*s:.1f} C {cx - 4*s:.1f} {cy + 10*s:.1f}, {cx - 9*s:.1f} {cy + 7*s:.1f}, {cx - 9*s:.1f} {cy + 1*s:.1f} V {cy - 7*s:.1f} Z"/>'
+            f'<path d="M {cx - 4*s:.1f} {cy} L {cx - 1*s:.1f} {cy + 3*s:.1f} L {cx + 4.5*s:.1f} {cy - 3*s:.1f}"/>'
+            f'</g>'
+        )
+    if kind == "lock":
+        return (
+            f'<g {stroke}>'
+            f'<rect x="{cx - 8*s:.1f}" y="{cy - 1*s:.1f}" width="{16*s:.1f}" height="{11*s:.1f}" rx="{2.5*s:.1f}"/>'
+            f'<path d="M {cx - 5*s:.1f} {cy - 1*s:.1f} V {cy - 5*s:.1f} A {5*s:.1f} {5*s:.1f} 0 0 1 {cx + 5*s:.1f} {cy - 5*s:.1f} V {cy - 1*s:.1f}"/>'
+            f'<circle cx="{cx:.1f}" cy="{cy + 4*s:.1f}" r="{1.3*s:.1f}" fill="{color}" stroke="none"/>'
+            f'</g>'
+        )
+    if kind == "review":
+        return (
+            f'<g {stroke}>'
+            f'<path d="M {cx - 10*s:.1f} {cy - 5*s:.1f} A {9*s:.1f} {9*s:.1f} 0 0 1 {cx + 8*s:.1f} {cy - 6*s:.1f}"/>'
+            f'<polyline points="{cx + 4*s:.1f},{cy - 10*s:.1f} {cx + 8.5*s:.1f},{cy - 6*s:.1f} {cx + 4*s:.1f},{cy - 2*s:.1f}"/>'
+            f'<path d="M {cx + 10*s:.1f} {cy + 5*s:.1f} A {9*s:.1f} {9*s:.1f} 0 0 1 {cx - 8*s:.1f} {cy + 6*s:.1f}"/>'
+            f'<polyline points="{cx - 4*s:.1f},{cy + 10*s:.1f} {cx - 8.5*s:.1f},{cy + 6*s:.1f} {cx - 4*s:.1f},{cy + 2*s:.1f}"/>'
+            f'</g>'
+        )
+    if kind == "check":
+        return (
+            f'<g {stroke}>'
+            f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{10.5*s:.1f}"/>'
+            f'<polyline points="{cx - 4.5*s:.1f},{cy:.1f} {cx - 1.2*s:.1f},{cy + 3.4*s:.1f} {cx + 4.8*s:.1f},{cy - 3.4*s:.1f}"/>'
+            f'</g>'
+        )
+    if kind == "scale":
+        return (
+            f'<g {stroke}>'
+            f'<line x1="{cx:.1f}" y1="{cy - 10*s:.1f}" x2="{cx:.1f}" y2="{cy + 9*s:.1f}"/>'
+            f'<line x1="{cx - 10*s:.1f}" y1="{cy - 5*s:.1f}" x2="{cx + 10*s:.1f}" y2="{cy - 5*s:.1f}"/>'
+            f'<line x1="{cx - 6*s:.1f}" y1="{cy + 9*s:.1f}" x2="{cx + 6*s:.1f}" y2="{cy + 9*s:.1f}"/>'
+            f'<path d="M {cx - 13*s:.1f} {cy + 3*s:.1f} L {cx - 10*s:.1f} {cy - 5*s:.1f} L {cx - 7*s:.1f} {cy + 3*s:.1f} Z"/>'
+            f'<path d="M {cx + 7*s:.1f} {cy + 3*s:.1f} L {cx + 10*s:.1f} {cy - 5*s:.1f} L {cx + 13*s:.1f} {cy + 3*s:.1f} Z"/>'
+            f'</g>'
+        )
+    raise ValueError(f"unknown icon kind: {kind}")
+
+
 # ---------------------------------------------------------------------------
 # 1) Banner（1280×300）
 # ---------------------------------------------------------------------------
 
-def build_banner() -> Path:
-    out = ASSETS / "banner.svg"
-    out.parent.mkdir(parents=True, exist_ok=True)
-    nodes = [(980, 86), (1085, 56), (1175, 110), (1040, 165), (1140, 218), (1230, 200), (960, 215)]
-    edges = [(0, 1), (1, 2), (0, 3), (3, 4), (2, 4), (4, 5), (3, 6), (0, 6), (2, 5)]
-    net = []
-    for a, b in edges:
-        x1, y1 = nodes[a]
-        x2, y2 = nodes[b]
-        net.append(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="#334155" stroke-width="1.4"/>')
-    colors = ["#38BDF8", "#F59E0B", "#34D399", "#60A5FA", "#A78BFA", "#F472B6", "#2DD4BF"]
-    for (x, y), c in zip(nodes, colors):
-        net.append(f'<circle cx="{x}" cy="{y}" r="7" fill="{c}"/>')
-        net.append(f'<circle cx="{x}" cy="{y}" r="15" fill="{c}" fill-opacity="0.12"/>')
+def build_banner() -> tuple[Path, Path]:
+    out_light = ASSETS / "banner.svg"
+    out_dark = ASSETS / "banner-dark.svg"
+    out_light.parent.mkdir(parents=True, exist_ok=True)
 
-    pills = [("7 Self-contained Skills", "#1E3A8A", "#BFDBFE"), ("Offline Linters · 0 API", "#134E4A", "#99F6E4"), ("Anonymous Peer Review", "#4C1D95", "#DDD6FE"), ("Base Templates", "#78350F", "#FDE68A")]
-    px = 72
-    pill_svg = []
-    for label, bg, fg in pills:
-        w = len(label) * 9.5 + 34
-        pill_svg.append(f'<rect x="{px:.0f}" y="222" width="{w:.0f}" height="36" rx="18" fill="{bg}"/>')
-        pill_svg.append(f'<text x="{px + w/2:.0f}" y="245" text-anchor="middle" font-family="{SANS_STACK}" font-size="16" font-weight="600" fill="{fg}">{svg_escape(label)}</text>')
-        px += w + 18
+    flow_cards = [
+        ("doc", "文献全文核验", "fulltext.md · 物理页锚点", "D8", "#2563EB", "#EFF6FF"),
+        ("shield", "协议冻结与关卡", "先冻结指标 · 保留负结果", "G0–G9", "#4F46E5", "#EEF2FF"),
+        ("lock", "封存后匿名互审", "首答互不可见 · 哈希封存", "SHA-256", "#0891B2", "#ECFEFF"),
+        ("scale", "证据锚定交付", "机械通过 ≠ 科学验收", "accepted:false", "#059669", "#ECFDF5"),
+    ]
 
-    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="300" viewBox="0 0 1280 300" role="img" aria-label="research-max: Evidence-first Agent Skills for Scientific Research">
+    def render(theme: str) -> str:
+        dark = theme == "dark"
+        bg1, bg2 = ("#0B1220", "#14264A") if dark else ("#F8FAFC", "#EDF4FF")
+        border = "#233554" if dark else "#DCE7F7"
+        title_fg = "#F8FAFC" if dark else "#0F172A"
+        sub_fg = "#CBD5E1" if dark else "#334155"
+        en_fg = "#7DD3FC" if dark else "#1D4ED8"
+        card_fill = "#111E38" if dark else "#FFFFFF"
+        card_stroke = "#263B63" if dark else "#E2E8F0"
+        pill_bg = "#16294A" if dark else "#FFFFFF"
+        pill_fg = "#BAE6FD" if dark else "#1E40AF"
+        pill_stroke = "#2B4C7E" if dark else "#BFDBFE"
+        chip_fg_default = "#38BDF8" if dark else "#2563EB"
+        spine_color = "#38BDF8" if dark else "#3B82F6"
+        mono_muted = "#94A3B8" if dark else "#64748B"
+
+        rx, rw, rh = 868, 348, 52
+        ys = [40, 108, 176, 244]
+        fc_svg = [
+            '<defs><linearGradient id="spine" x1="0" y1="0" x2="0" y2="1">'
+            '<stop offset="0%" stop-color="#3B82F6"/><stop offset="100%" stop-color="#10B981"/>'
+            '</linearGradient></defs>',
+            f'<line x1="{rx-28}" y1="{ys[0]+26}" x2="{rx-28}" y2="{ys[-1]+26}" stroke="{spine_color}" stroke-width="2.5" stroke-linecap="round"/>',
+        ]
+        for (kind, title, sub, tag, accent, soft), y in zip(flow_cards, ys):
+            bright = {"#2563EB": "#60A5FA", "#4F46E5": "#A5B4FC", "#0891B2": "#22D3EE", "#059669": "#34D399"}[accent]
+            chip_fg = bright if dark else accent
+            chip_bg = "#132847" if dark else soft
+            tw = est_width(title, 15.5)
+            sw = est_width(sub, 11.5)
+            cw = est_width(tag, 11, mono=True) + 18
+            chip_x = rx + rw - 14 - cw
+            assert rx + 62 + max(tw, sw) + 10 <= chip_x, f"banner card text overlaps tag: {title} / {tag}"
+            fc_svg.append(f'<rect x="{rx}" y="{y}" width="{rw}" height="{rh}" rx="12" fill="{card_fill}" stroke="{card_stroke}" stroke-width="1.2"/>')
+            fc_svg.append(f'<circle cx="{rx-28}" cy="{y+26}" r="5" fill="{bright if dark else accent}" stroke="{card_fill}" stroke-width="2"/>')
+            fc_svg.append(f'<rect x="{rx+14}" y="{y+9}" width="34" height="34" rx="9" fill="{chip_bg}"/>')
+            fc_svg.append(icon_svg(kind, rx + 31, y + 26, chip_fg, scale=0.86))
+            fc_svg.append(f'<text x="{rx+62}" y="{y+23}" font-family="{CJK_SANS_STACK}" font-size="15.5" font-weight="700" fill="{title_fg}">{svg_escape(title)}</text>')
+            fc_svg.append(f'<text x="{rx+62}" y="{y+41}" font-family="{CJK_SANS_STACK}" font-size="11.5" fill="{mono_muted}">{svg_escape(sub)}</text>')
+            fc_svg.append(f'<rect x="{chip_x:.1f}" y="{y+16}" width="{cw:.1f}" height="21" rx="10.5" fill="{chip_bg}"/>')
+            fc_svg.append(f'<text x="{chip_x + cw/2:.1f}" y="{y+30.5}" text-anchor="middle" font-family="{MONO_STACK}" font-size="11" font-weight="700" fill="{chip_fg}">{svg_escape(tag)}</text>')
+
+        pills = ["7 项自包含技能", "离线机械自检 · 0 API", "D8 全文缺件暂停", "基座工作区模板"]
+        px = 64
+        pill_svg = []
+        for label in pills:
+            w = est_width(label, 14) + 28
+            pill_svg.append(f'<rect x="{px:.1f}" y="268" width="{w:.1f}" height="36" rx="18" fill="{pill_bg}" stroke="{pill_stroke}" stroke-width="1.2"/>')
+            pill_svg.append(f'<text x="{px + w/2:.1f}" y="291" text-anchor="middle" font-family="{CJK_SANS_STACK}" font-size="14" font-weight="600" fill="{pill_fg}">{svg_escape(label)}</text>')
+            px += w + 12
+        assert px - 12 <= rx - 24, f"banner pills overflow into right column: {px}"
+
+        return f"""<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="336" viewBox="0 0 1280 336" role="img" aria-label="research-max: Evidence-first Agent Skills for Scientific Research">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#0B1220"/>
-      <stop offset="100%" stop-color="#16233B"/>
+      <stop offset="0%" stop-color="{bg1}"/>
+      <stop offset="100%" stop-color="{bg2}"/>
     </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#2563EB"/>
+      <stop offset="60%" stop-color="#06B6D4"/>
+      <stop offset="100%" stop-color="#10B981"/>
+    </linearGradient>
+    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M 28 0 L 0 0 0 28" fill="none" stroke="{'#60A5FA' if dark else '#2563EB'}" stroke-opacity="{'0.07' if dark else '0.06'}" stroke-width="1"/>
+    </pattern>
   </defs>
-  <rect width="1280" height="300" rx="16" fill="url(#bg)"/>
-  <rect x="0" y="0" width="8" height="300" rx="4" fill="#38BDF8"/>
-  {''.join(net)}
-  <text x="70" y="104" font-family="{SANS_STACK}" font-size="64" font-weight="800" fill="#F8FAFC" letter-spacing="-1.5">research-max</text>
-  <text x="70" y="152" font-family="{SANS_STACK}" font-size="27" font-weight="600" fill="#7DD3FC">Evidence-first Agent Skills for Scientific Research</text>
-  <text x="70" y="196" font-family="{CJK_SANS_STACK}" font-size="23" font-weight="500" fill="#CBD5E1">证据优先科研技能库 · 薄常驻入口 · 先独立成案再匿名互审 · 离线机械把关</text>
+  <rect x="0.75" y="0.75" width="1278.5" height="334.5" rx="19" fill="url(#bg)" stroke="{border}" stroke-width="1.5"/>
+  <rect x="1" y="1" width="1278" height="334" rx="19" fill="url(#grid)"/>
+  <rect x="0.75" y="0.75" width="1278.5" height="5" rx="2.5" fill="url(#accent)"/>
+  <rect x="64" y="40" width="38" height="38" rx="10" fill="url(#accent)"/>
+  <g transform="translate(83,59)" stroke="#FFFFFF" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="-8,-2 -3,3 8,-7"/>
+    <line x1="-8" y1="9" x2="6" y2="9" opacity="0.85"/>
+  </g>
+  <text x="114" y="65" font-family="{MONO_STACK}" font-size="13" font-weight="600" fill="{chip_fg_default}" letter-spacing="1.6">AGENT SKILLS SPEC · PYTHON 3.12+ · OFFLINE CHECKS</text>
+  <text x="62" y="150" font-family="{SANS_STACK}" font-size="68" font-weight="800" fill="{title_fg}" letter-spacing="-1.8">research-max</text>
+  <text x="64" y="196" font-family="{SANS_STACK}" font-size="25" font-weight="600" fill="{en_fg}">Evidence-first Agent Skills for Scientific Research</text>
+  <text x="64" y="236" font-family="{CJK_SANS_STACK}" font-size="21" font-weight="500" fill="{sub_fg}">证据优先科研技能库 · 薄入口按需加载 · 先独立成案再匿名互审</text>
   {''.join(pill_svg)}
+  {''.join(fc_svg)}
 </svg>
 """
-    out.write_text(svg, encoding="utf-8", newline="\n")
-    return out
 
+    out_light.write_text(render("light"), encoding="utf-8", newline="\n")
+    out_dark.write_text(render("dark"), encoding="utf-8", newline="\n")
+    return out_light, out_dark
 
-# ---------------------------------------------------------------------------
-# 2) 四层搭配架构图（1280×940，浅底卡片保证深浅主题可读）+ Mermaid 源码
-# ---------------------------------------------------------------------------
 
 def build_architecture() -> tuple[Path, Path]:
     out = ASSETS / "pairing-architecture.svg"
@@ -481,6 +603,151 @@ def build_terminal_card(captures: dict) -> Path:
 # 4) 社交预览图（1280×640 PNG，四边内容留白 ≥80px，文件 <1MB）
 # ---------------------------------------------------------------------------
 
+def build_peer_review_flow() -> Path:
+    out = ASSETS / "peer-review-flow.svg"
+    stages = [
+        (1, "doc", "中性供件", "同一批获准原件", "剥离笔记与批注", "D8 缺件暂停", "#2563EB", "#EFF6FF", "INPUT"),
+        (2, "lock", "独立作答封存", "各自独立成案", "首答互不可见", "SHA-256 绑定", "#4F46E5", "#EEF2FF", "SEAL"),
+        (3, "review", "匿名原文互审", "交换完整匿名报告", "按场次多轮答辩", "匿名编号一致", "#7C3AED", "#F5F3FF", "REVIEW"),
+        (4, "check", "核对与补件", "逐段收件码校验", "补件缺口可追踪", "保留失败记录", "#0891B2", "#ECFEFF", "VERIFY"),
+        (5, "scale", "归档与裁定", "归档包逐项复算", "integrity: ok", "accepted: false", "#059669", "#ECFDF5", "ARCHIVE"),
+    ]
+    w, gap, y0, h = 210, 33, 132, 248
+    x0 = (1280 - (5 * w + 4 * gap)) / 2
+    parts = [
+        '<defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#94A3B8"/></marker></defs>',
+        '<rect x="1" y="1" width="1278" height="558" rx="20" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="2"/>',
+        f'<text x="48" y="44" font-family="{MONO_STACK}" font-size="12.5" font-weight="700" fill="#2563EB" letter-spacing="1.6">MULTI-MODEL PEER REVIEW · SEALED CUSTODY PIPELINE</text>',
+        f'<text x="48" y="84" font-family="{CJK_SANS_STACK}" font-size="28" font-weight="800" fill="#0F172A">先独立成案封存，再交换完整匿名原文互审</text>',
+        f'<text x="48" y="112" font-family="{SANS_STACK}" font-size="14.5" fill="#64748B">Independent drafts sealed before review; custody guarantees process integrity — never scientific acceptance.</text>',
+    ]
+    for i, (num, icon, title, s1, s2, tag, color, soft, en_tag) in enumerate(stages):
+        x = x0 + i * (w + gap)
+        cx = x + w / 2
+        parts.append(f'<rect x="{x:.1f}" y="{y0}" width="{w}" height="{h}" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.4"/>')
+        parts.append(f'<rect x="{x:.1f}" y="{y0}" width="{w}" height="5" rx="2.5" fill="{color}"/>')
+        parts.append(f'<circle cx="{x+28:.1f}" cy="{y0+31}" r="14" fill="{color}"/>')
+        parts.append(f'<text x="{x+28:.1f}" y="{y0+36}" text-anchor="middle" font-family="{MONO_STACK}" font-size="14" font-weight="700" fill="#FFFFFF">{num}</text>')
+        parts.append(f'<text x="{x+w-16:.1f}" y="{y0+35}" text-anchor="end" font-family="{MONO_STACK}" font-size="10.5" font-weight="600" fill="#94A3B8" letter-spacing="1">{en_tag}</text>')
+        parts.append(f'<circle cx="{cx:.1f}" cy="{y0+88}" r="26" fill="{soft}"/>')
+        parts.append(icon_svg(icon, cx, y0 + 88, color, scale=1.12))
+        parts.append(f'<text x="{cx:.1f}" y="{y0+148}" text-anchor="middle" font-family="{CJK_SANS_STACK}" font-size="18" font-weight="700" fill="#0F172A">{svg_escape(title)}</text>')
+        parts.append(f'<text x="{cx:.1f}" y="{y0+178}" text-anchor="middle" font-family="{CJK_SANS_STACK}" font-size="13" fill="#475569">{svg_escape(s1)}</text>')
+        parts.append(f'<text x="{cx:.1f}" y="{y0+199}" text-anchor="middle" font-family="{CJK_SANS_STACK}" font-size="13" fill="#475569">{svg_escape(s2)}</text>')
+        pw = min(w - 20, max(104, est_width(tag, 12) + 26))
+        tag_fg = "#DC2626" if tag == "accepted: false" else color
+        tag_bg = "#FEF2F2" if tag == "accepted: false" else soft
+        parts.append(f'<rect x="{cx - pw/2:.1f}" y="{y0+213}" width="{pw:.1f}" height="24" rx="12" fill="{tag_bg}"/>')
+        parts.append(f'<text x="{cx:.1f}" y="{y0+229}" text-anchor="middle" font-family="{MONO_STACK if tag.isascii() else CJK_SANS_STACK}" font-size="12" font-weight="700" fill="{tag_fg}">{svg_escape(tag)}</text>')
+        if i < 4:
+            ax1, ax2 = x + w + 6, x + w + gap - 8
+            parts.append(f'<line x1="{ax1:.1f}" y1="{y0+118}" x2="{ax2:.1f}" y2="{y0+118}" stroke="#94A3B8" stroke-width="2" marker-end="url(#arr)"/>')
+
+    by, bh = 404, 118
+    parts.append(f'<rect x="48" y="{by}" width="574" height="{bh}" rx="14" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1.5"/>')
+    parts.append(f'<circle cx="88" cy="{by+36}" r="20" fill="#D1FAE5"/>')
+    parts.append(icon_svg("check", 88, by + 36, "#059669", scale=1.05))
+    parts.append(f'<text x="120" y="{by+42}" font-family="{CJK_SANS_STACK}" font-size="17" font-weight="700" fill="#065F46">保管程序负责核对（可离线机械验证）</text>')
+    parts.append(f'<text x="70" y="{by+78}" font-family="{CJK_SANS_STACK}" font-size="13.5" fill="#065F46">材料版本与 SHA-256 绑定 · 逐段收件码 · 互审轮次核对</text>')
+    parts.append(f'<text x="70" y="{by+100}" font-family="{CJK_SANS_STACK}" font-size="13.5" fill="#065F46">末项定位与哈希复算 · 完整匿名原件核对 · 保留失败尝试</text>')
+
+    parts.append(f'<rect x="658" y="{by}" width="574" height="{bh}" rx="14" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.5"/>')
+    parts.append(f'<circle cx="698" cy="{by+36}" r="20" fill="#FEF3C7"/>')
+    parts.append(icon_svg("scale", 698, by + 36, "#B45309", scale=1.0))
+    parts.append(f'<text x="730" y="{by+42}" font-family="{CJK_SANS_STACK}" font-size="17" font-weight="700" fill="#92400E">永远留给研究者判断（程序不越权）</text>')
+    parts.append(f'<text x="680" y="{by+78}" font-family="{CJK_SANS_STACK}" font-size="13.5" fill="#92400E">不替你判断实验设计是否合理、因果是否成立、创新是否足够</text>')
+    parts.append(f'<text x="680" y="{by+100}" font-family="{CJK_SANS_STACK}" font-size="13.5" font-weight="600" fill="#92400E">归档核验全绿也照样返回 accepted: false — 接不接受由人决定</text>')
+
+    out.write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="560" viewBox="0 0 1280 560" role="img" aria-label="Multi-model anonymous peer review flow and authority boundaries">\n' + "\n".join(parts) + "\n</svg>\n", encoding="utf-8", newline="\n")
+    return out
+
+
+def build_before_after_reply() -> Path:
+    out = ASSETS / "before-after-reply.svg"
+    samples = _reply_sample_constants()
+    rel_reply = "turn-report/scripts/reply_lint.py"
+    g_code, g_out = run_cmd([rel_reply, "--stdin", "--json"], REPO, stdin_text=samples["GOOD_SAMPLE"])
+    h_code, h_out = run_cmd([rel_reply, "--stdin", "--json"], REPO, stdin_text=samples["HEDGED_SAMPLE"])
+    g = json.loads(g_out)
+    hd = json.loads(h_out)
+    assert g_code == 0 and h_code == 2, f"expected fixture exit codes 0 and 2, got {g_code} and {h_code}"
+
+    def by_id(j: dict, cid: str) -> dict:
+        return next(c for c in j["checks"] if c["id"] == cid)
+
+    h_tr2, h_tr4 = by_id(hd, "TR2"), by_id(hd, "TR4")
+    h_tmpl_m = re.search(r"模板化表达\s*(\d+)\s*种", h_tr4["message"])
+    h_tmpl_count = int(h_tmpl_m.group(1)) if h_tmpl_m else len(h_tr4["hits"])
+    g_tr2, g_tr5 = by_id(g, "TR2"), by_id(g, "TR5")
+
+    def excerpt(sample: str) -> list[str]:
+        clean = sample.replace("**", "").replace("`", "")
+        raw_lines = [ln.strip() for ln in clean.splitlines() if ln.strip()]
+        out_lines: list[str] = []
+        for raw in raw_lines[:2]:
+            para = raw.lstrip("- ").strip()
+            out_lines.extend(wrap_safe(para, 508, 13))
+        return out_lines[:5]
+
+    panels = [
+        {
+            "x": 40, "bg": "#FEF2F2", "border": "#FECACA", "pill_bg": "#DC2626",
+            "title": "BEFORE · 套话与免责堆砌", "exit_label": f"exit code: {h_code}",
+            "sample_label": "真实测试样本 HEDGED_SAMPLE 摘录",
+            "lines": excerpt(samples["HEDGED_SAMPLE"]),
+            "metrics": [(str(hd["stats"]["anchors"]), "证据锚点（处）"), (str(len(h_tr2["hits"])), "边界段外免责（处）"), (str(h_tmpl_count), "模板化表达（种）")],
+            "notes": [f'[TR2 {h_tr2["level"]}] {h_tr2["message"]}', f'[TR4 {h_tr4["level"]}] {h_tr4["message"]}'],
+        },
+        {
+            "x": 652, "bg": "#F0FDF4", "border": "#BBF7D0", "pill_bg": "#16A34A",
+            "title": "AFTER · 结论先行 + 证据锚点", "exit_label": f"exit code: {g_code}",
+            "sample_label": "真实测试样本 GOOD_SAMPLE 摘录",
+            "lines": excerpt(samples["GOOD_SAMPLE"]),
+            "metrics": [(str(g["stats"]["anchors"]), "证据锚点（处）"), (str(g["stats"]["density_per_kcjk"]), "每千字锚点密度"), (str(len(g_tr2["hits"])), "边界段外免责（处）")],
+            "notes": [f'[TR2 {g_tr2["level"]}] {g_tr2["message"]}', f'[TR5 {g_tr5["level"]}] {g_tr5["message"]}'],
+        },
+    ]
+
+    parts = [
+        '<rect x="1" y="1" width="1278" height="558" rx="20" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="2"/>',
+        f'<text x="44" y="44" font-family="{MONO_STACK}" font-size="12.5" font-weight="700" fill="#2563EB" letter-spacing="1.6">LIVE OFFLINE SELF-CHECK · python reply_lint.py --stdin --json</text>',
+        f'<text x="44" y="84" font-family="{CJK_SANS_STACK}" font-size="28" font-weight="800" fill="#0F172A">同一段交付：免责套话堆砌 vs 结论先行与证据锚点</text>',
+        f'<text x="44" y="112" font-family="{SANS_STACK}" font-size="14.5" fill="#64748B">Computed from real reply_lint runs on turn-report self-test fixtures every time build_visuals.py runs.</text>',
+    ]
+    py, ph = 134, 386
+    for p in panels:
+        x = p["x"]
+        parts.append(f'<rect x="{x}" y="{py}" width="588" height="{ph}" rx="16" fill="{p["bg"]}" stroke="{p["border"]}" stroke-width="1.6"/>')
+        parts.append(f'<rect x="{x+20}" y="{py+18}" width="224" height="32" rx="16" fill="{p["pill_bg"]}"/>')
+        parts.append(f'<text x="{x+132}" y="{py+39}" text-anchor="middle" font-family="{CJK_SANS_STACK}" font-size="13.5" font-weight="700" fill="#FFFFFF">{svg_escape(p["title"])}</text>')
+        parts.append(f'<text x="{x+568}" y="{py+40}" text-anchor="end" font-family="{MONO_STACK}" font-size="15" font-weight="700" fill="{p["pill_bg"]}">{svg_escape(p["exit_label"])}</text>')
+        qy, qh = py + 64, 138
+        parts.append(f'<rect x="{x+20}" y="{qy}" width="548" height="{qh}" rx="10" fill="#FFFFFF" stroke="{p["border"]}" stroke-width="1"/>')
+        parts.append(f'<text x="{x+32}" y="{qy+22}" font-family="{CJK_SANS_STACK}" font-size="11" font-weight="600" fill="#94A3B8">{svg_escape(p["sample_label"])}</text>')
+        for li, line in enumerate(p["lines"]):
+            parts.append(f'<text x="{x+32}" y="{qy+45 + li*19}" font-family="{CJK_SANS_STACK}" font-size="13" fill="#334155">{svg_escape(line)}</text>')
+        ty, th, tw = py + 218, 92, 174
+        for mi, (num, label) in enumerate(p["metrics"]):
+            tx = x + 20 + mi * (tw + 13)
+            parts.append(f'<rect x="{tx}" y="{ty}" width="{tw}" height="{th}" rx="10" fill="#FFFFFF" stroke="{p["border"]}" stroke-width="1.2"/>')
+            parts.append(f'<text x="{tx + tw/2}" y="{ty+46}" text-anchor="middle" font-family="{MONO_STACK}" font-size="32" font-weight="800" fill="{p["pill_bg"]}">{svg_escape(num)}</text>')
+            parts.append(f'<text x="{tx + tw/2}" y="{ty+75}" text-anchor="middle" font-family="{CJK_SANS_STACK}" font-size="12.5" font-weight="600" fill="#475569">{svg_escape(label)}</text>')
+        short_notes = []
+        for n in p["notes"]:
+            w_lines = wrap_safe(n, 536, 12)
+            if len(w_lines) > 1:
+                head = n.split("：", 1)[0]
+                short_notes.append(head + "（完整消息见 JSON）")
+            else:
+                short_notes.append(n)
+        short_notes = [wrap_safe(n, 536, 12)[0] for n in short_notes]
+        for ni, nl in enumerate(short_notes[:2]):
+            parts.append(f'<text x="{x+22}" y="{py+340 + ni*24}" font-family="{CJK_SANS_STACK}" font-size="12" font-weight="600" fill="{p["pill_bg"]}">{svg_escape(nl)}</text>')
+
+    out.write_text('<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="560" viewBox="0 0 1280 560" role="img" aria-label="Real before and after reply_lint comparison">\n' + "\n".join(parts) + "\n</svg>\n", encoding="utf-8", newline="\n")
+    return out
+
+
 def _load_font(candidates: list[Path], size: int):
     from PIL import ImageFont
     for p in candidates:
@@ -507,10 +774,12 @@ def build_social_preview() -> Path:
     im = Image.new("RGB", (W, H), "#0B1220")
     draw = ImageDraw.Draw(im)
 
-    for i in range(8):
-        draw.rectangle([W - 180 + i * 22, 0, W - 158 + i * 22, H], fill=(11 + i * 2, 18 + i * 3, 32 + i * 5))
-    draw.rectangle([0, 0, W, 10], fill="#38BDF8")
-    draw.rectangle([0, 0, 12, H], fill="#38BDF8")
+    for gx in range(820, W, 32):
+        draw.line([(gx, 0), (gx, H)], fill="#13233B", width=1)
+    for gy in range(0, H, 32):
+        draw.line([(820, gy), (W, gy)], fill="#13233B", width=1)
+    draw.rectangle([0, 0, W, 8], fill="#2563EB")
+    draw.rectangle([0, 0, 10, H], fill="#38BDF8")
 
     win_fonts = Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts"
     latin_bold = [win_fonts / "segoeuib.ttf", win_fonts / "arialbd.ttf", Path("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf")]
@@ -536,7 +805,9 @@ def build_social_preview() -> Path:
         draw.text((x + 22, 392), p, font=f_pill, fill="#BAE6FD")
         x += pw + 18
 
-    draw.text((88, 482), "D8 full-text pause  ·  Frozen protocols & G0–G9  ·  Paper / Figure / Report / Reply checks", font=f_small, fill="#94A3B8")
+    draw.text((88, 482), "D8 full-text pause  ·  G0–G9 gates  ·  Paper / Figure / Reply linters", font=f_small, fill="#94A3B8")
+    draw.rounded_rectangle([900, 468, 1188, 520], radius=26, fill="#1E293B", outline="#F59E0B", width=2)
+    draw.text((924, 482), "accepted: false", font=_load_font(latin_bold, 21), fill="#FCD34D")
     im.save(out, format="PNG", optimize=True)
     assert out.stat().st_size < 1024 * 1024, "social-preview.png 超过 1MB"
     return out
@@ -549,15 +820,18 @@ def main() -> int:
     with tempfile.TemporaryDirectory(prefix="research-max-visuals-") as tmp:
         captures = capture_terminal_data(Path(tmp))
 
-    b = build_banner()
+    b_light, b_dark = build_banner()
     a, m = build_architecture()
+    pr = build_peer_review_flow()
+    ba = build_before_after_reply()
     t = build_terminal_card(captures)
     s = build_social_preview()
-    # 所有文件写完后再做私有路径硬断言
     for p in list(ASSETS.glob("*.svg")) + [ASSETS / "demo-terminal-transcript.txt"]:
         txt = p.read_text(encoding="utf-8")
         assert "硕士科研" not in txt and "AI+科研" not in txt and "C:\\\\Users" not in txt, f"{p.name} 检出私有路径片段"
-    print(f"[完成] 视觉资产已生成：\n  {b.relative_to(REPO)} ({b.stat().st_size} B)\n  {a.relative_to(REPO)} ({a.stat().st_size} B)\n  {m.relative_to(REPO)} ({m.stat().st_size} B)\n  {t.relative_to(REPO)} ({t.stat().st_size} B)\n  {(ASSETS/'demo-terminal-transcript.txt').relative_to(REPO)} ({(ASSETS/'demo-terminal-transcript.txt').stat().st_size} B)\n  {s.relative_to(REPO)} ({s.stat().st_size} B)")
+    generated = [b_light, b_dark, a, m, pr, ba, t, ASSETS / "demo-terminal-transcript.txt", s]
+    lines = "\n  ".join(f"{p.relative_to(REPO)} ({p.stat().st_size} B)" for p in generated)
+    print(f"[完成] 视觉资产已生成：\n  {lines}")
     return 0
 
 
