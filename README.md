@@ -495,9 +495,9 @@ foreach ($d in @('codex', 'antigravity', 'claude-code', 'github')) {
 | `integrations/core` | `integrations` | 66 | 独立研究、互审封存、分段交付、归档与末项定位 |
 | `integrations/codex` | `integrations/codex` | 9 | Codex JSONL 回放离线测试 |
 | `integrations/antigravity` | `integrations/antigravity` | 18 | Antigravity 离线 fixture 测试 |
-| `integrations/claude-code` | `integrations/claude-code` | 40 | Claude Code 桥接离线测试 |
+| `integrations/claude-code` | `integrations/claude-code` | 41 | Claude Code 桥接离线测试（含 8.3/junction 别名路径下派发记录识别回归） |
 | `integrations/github` | `integrations/github` | 25 | 本地 bare 仓与模拟 API（最慢一组，约 4 分钟） |
-| **合计** | 10 个独立进程 | **302** | 完整依赖本机环境 **302/302 通过、0 跳过**；GitHub Actions Windows 上未装 spaCy 模型时 **302 项被发现（301 通过 + 1 跳过）** |
+| **合计** | 10 个独立进程 | **303** | 完整依赖本机环境 **303/303 通过、0 跳过**；GitHub Actions Windows 上未装 spaCy 模型时 **303 项被发现（302 通过 + 1 跳过）** |
 
 > **再次强调**：上述测试只证明**软件脚本、格式检查与本地保管流程**按预期工作，**不构成任何科研方法的科学有效性验收**。
 

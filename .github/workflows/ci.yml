@@ -39,7 +39,8 @@ jobs:
           set -euo pipefail
           for s in research-topic research-execution paper-writing figure-craft report-writing turn-report effort-guard; do
             echo "=== skills-ref validate $s ==="
-            skills-ref validate "./$s"
+            # 直接经 Python 解释器调用 CLI main，避免 pip scripts 目录不在 PATH 的问题
+            python -c "from skills_ref.cli import main; main()" validate "./$s"
           done
 
       - name: Check git diff whitespace hygiene

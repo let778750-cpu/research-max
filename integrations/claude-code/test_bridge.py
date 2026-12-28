@@ -117,6 +117,36 @@ class BridgeTests(unittest.TestCase):
                                        "SOURCE_INPUT":str(self.root/'input.txt'),
                                        "TEST_SECRET_TOKEN":"SENSITIVE_EXAMPLE_123456"})
 
+    def test_read_dispatch_accepts_directory_alias_root(self):
+        # prepare 在 dispatch.json 里存的是 Path(root).resolve()；调用方传 junction/符号链接别名
+        # （或 Windows %TEMP% 中的 8.3 短名 RUNNER~1）时，read_dispatch 也必须一致识别同一项目根。
+        self.prepare()
+        alias = self.base.parent / (self.base.name + "-alias")
+        created = False
+        try:
+            if os.name == "nt":
+                subprocess.run(["cmd", "/c", "mklink", "/J", str(alias), str(self.base.resolve())],
+                               check=True, capture_output=True)
+            else:
+                os.symlink(str(self.base.resolve()), str(alias), target_is_directory=True)
+            created = True
+        except (OSError, subprocess.CalledProcessError) as exc:
+            self.skipTest(f"当前环境不允许创建目录链接别名：{exc}")
+        try:
+            alias_root = alias / self.root.name  # 刻意不调用 .resolve()，保留未归一化别名前缀
+            self.assertNotEqual(str(alias_root), str(alias_root.resolve()))
+            folder, data = b.read_dispatch(alias_root, "T-001-a01")
+            self.assertEqual(data["root"], str(self.root.resolve()))
+            self.assertEqual(folder.resolve(), b.run_folder(self.root.resolve(), "T-001-a01").resolve())
+            state = b.status(alias_root, "T-001-a01")
+            self.assertEqual(state["phase"], "prepared")
+        finally:
+            if created:
+                if os.name == "nt" and not alias.is_symlink():
+                    alias.rmdir()  # 只删除 junction 本身，不删真实目录
+                else:
+                    alias.unlink()
+
     def test_success_keeps_tasks_authoritative(self):
         before = (self.root/'TASKS.md').read_bytes()
         self.prepare()
@@ -281,8 +311,9 @@ class BridgeTests(unittest.TestCase):
             mapping={'claude.cmd':str(shim),'node':'node.exe'}
             with patch.object(b.shutil,'which',side_effect=lambda name:mapping.get(name)):
                 argv=b.claude_command(data)
-            self.assertIn(str(package/entry),argv)
-            self.assertNotIn(str(shim),argv)
+            norm_argv = [os.path.normcase(str(Path(a).resolve())) for a in argv]
+            self.assertIn(os.path.normcase(str((package/entry).resolve())), norm_argv)
+            self.assertNotIn(os.path.normcase(str(shim.resolve())), norm_argv)
             self.assertIn('--bare',argv)
 
     def test_nonfinite_timeout_rejected(self):

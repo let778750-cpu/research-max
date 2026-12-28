@@ -503,9 +503,9 @@ foreach ($d in @('codex', 'antigravity', 'claude-code', 'github')) {
 | `integrations/core` | `integrations` | 66 | Independent research, peer-review sealing, segmented delivery, archiving, and final-item location |
 | `integrations/codex` | `integrations/codex` | 9 | Codex JSONL replay offline tests |
 | `integrations/antigravity` | `integrations/antigravity` | 18 | Antigravity offline fixture tests |
-| `integrations/claude-code` | `integrations/claude-code` | 40 | Claude Code bridge offline tests |
+| `integrations/claude-code` | `integrations/claude-code` | 41 | Claude Code bridge offline tests (including dispatch root matching under 8.3/junction alias paths) |
 | `integrations/github` | `integrations/github` | 25 | Local bare repo and simulated API (slowest group, ~4 minutes) |
-| **Total** | 10 separate processes | **302** | With full local dependencies: **302/302 passed, 0 skipped**; on GitHub Actions Windows without a spaCy model: **302 discovered (301 passed + 1 skipped)** |
+| **Total** | 10 separate processes | **303** | With full local dependencies: **303/303 passed, 0 skipped**; on GitHub Actions Windows without a spaCy model: **303 discovered (302 passed + 1 skipped)** |
 
 > **Worth repeating**: these tests only prove that **software scripts, format checks, and local custody procedures** work as expected; **they do not constitute scientific validity acceptance of any research method**.
 

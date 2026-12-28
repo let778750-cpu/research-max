@@ -268,6 +268,7 @@ def prepare(root, *, task_id, run_id, owner, workspace, inputs, writes, instruct
 
 
 def read_dispatch(root, run_id):
+    root = Path(root).resolve()
     folder = run_folder(root, run_id)
     binding = infra.read_json(folder / "binding.json")
     if infra.digest(folder / "dispatch.json") != binding["dispatch_sha256"]:
